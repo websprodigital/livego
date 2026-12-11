@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LIVEGO — Aplikasi Live Chat, Kreator, Gift Saweran & Sosial Media</title>
+    <meta name="description" content="LIVEGO adalah platform Live Chat dan Live Streaming sosial media untuk menonton kreator & artis favorit, mengirim gift coin & binatang, deposit koin, melihat status, komentar, dan chat antar profil akun.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FF3358'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800' font-size='28'%3ELG%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+        <div class="brand" id="brandHomeBtn" title="Kembali ke Beranda LIVE">
+            <div class="brand-mark">LG</div>
+            <span class="brand-name">LIVEGO</span>
+            <span class="brand-tag">LIVE</span>
+        </div>
+
+        <div class="topbar-search">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="globalSearchInput" placeholder="Cari kreator, artis, atau ruang live...">
+        </div>
+
+        <div class="topbar-actions">
+            <button class="btn btn-primary btn-sm" id="btnOpenStartLive" title="Mulai Siaran Live">
+                <span>📡</span><span>Mulai Live</span>
+            </button>
+            <button class="coin-pill" id="topbarCoinBtn" title="Saldo Koin & Deposit">
+                <span>🪙</span>
+                <span id="topbarCoinValue">0</span>
+                <span style="font-size:11px;opacity:.85;">+ Top Up</span>
+            </button>
+            <button class="btn btn-secondary btn-sm" id="topbarAuthBtn">Masuk / Daftar</button>
+        </div>
+    </header>
+
+    <div class="workspace">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <button class="nav-item active" data-view="live" id="navLive">
+                <span class="nav-icon">📺</span>
+                <span>Live Sekarang</span>
+                <span class="nav-badge" id="navLiveCount">0</span>
+            </button>
+            <button class="nav-item" data-view="creators" id="navCreators">
+                <span class="nav-icon">🌟</span>
+                <span>Kreator & Artis</span>
+            </button>
+            <button class="nav-item" data-view="status" id="navStatus">
+                <span class="nav-icon">📝</span>
+                <span>Status & Komentar</span>
+            </button>
+            <button class="nav-item" data-view="messages" id="navMessages">
+                <span class="nav-icon">💬</span>
+                <span>Chat Antar Profil</span>
+                <span class="nav-badge" id="navDmBadge" style="display:none;">0</span>
+            </button>
+            <button class="nav-item" data-view="deposit" id="navDeposit">
+                <span class="nav-icon">🪙</span>
+                <span>Deposit Koin</span>
+            </button>
+            <button class="nav-item" data-view="profile" id="navProfile">
+                <span class="nav-icon">👤</span>
+                <span>Profil Akun</span>
+            </button>
+
+            <div class="sidebar-footer">
+                <div class="server-indicator" id="btnServerConfig" title="Klik untuk atur URL Server api.php">
+                    <span class="dot dot-online" id="serverDot"></span>
+                    <div style="min-width:0;flex:1;">
+                        <div style="font-weight:700;color:var(--text-primary);font-size:12px;" id="serverStatusText">API Terhubung</div>
+                        <div style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="serverUrlLabel">./api.php</div>
+                    </div>
+                </div>
+                <a href="https://github.com/websprodigital/livego" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" style="justify-content:flex-start;">
+                    <span>🐙</span><span>GitHub LIVEGO</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main View Area -->
+        <main class="main-content">
+            <!-- VIEW 1: LIVE STREAMING & LIVE ROOM -->
+            <section class="view-section active" id="view-live">
+                <div id="liveListContainer">
+                    <div class="section-header">
+                        <div>
+                            <h1>Siaran Live Sekarang</h1>
+                            <p class="section-subtitle">Tonton kreator & artis favorit, ngobrol langsung di live chat, dan kirim gift saweran.</p>
+                        </div>
+                        <button class="btn btn-primary" id="btnStartLiveHero">📡 Mulai Siaran Live</button>
+                    </div>
+
+                    <div class="chip-row" id="liveCategoryChips">
+                        <button class="chip active" data-cat="Semua">Semua</button>
+                        <button class="chip" data-cat="Musik">🎵 Musik</button>
+                        <button class="chip" data-cat="Gaming">🎮 Gaming</button>
+                        <button class="chip" data-cat="Talkshow">🎙️ Talkshow</button>
+                        <button class="chip" data-cat="Dance">💃 Dance</button>
+                        <button class="chip" data-cat="Hiburan">✨ Hiburan</button>
+                    </div>
+
+                    <div class="live-grid" id="liveRoomsGrid"></div>
+                </div>
+
+                <!-- Interactive Live Room Theater -->
+                <div id="liveRoomTheater" style="display:none;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:12px;flex-wrap:wrap;">
+                        <button class="btn btn-secondary btn-sm" id="btnBackToLiveList">← Kembali ke Daftar Live</button>
+                        <div style="display:flex;gap:8px;align-items:center;">
+                            <button class="btn btn-secondary btn-sm" id="btnToggleCamera" style="display:none;">📷 Aktifkan Kamera</button>
+                            <button class="btn btn-primary btn-sm" id="btnEndMyLive" style="display:none;">⏹ Akhiri Siaran</button>
+                        </div>
+                    </div>
+
+                    <div class="live-theater">
+                        <div class="stage-panel">
+                            <div class="stage-video-wrap">
+                                <img id="stageThumb" src="" alt="Live Stream Stage">
+                                <video id="stageCameraVideo" autoplay muted playsinline style="display:none;"></video>
+                                <div class="stage-top-bar">
+                                    <div class="host-pill" id="stageHostPill" style="cursor:pointer;">
+                                        <div class="avatar avatar-sm" id="stageHostAvatar"></div>
+                                        <div>
+                                            <div style="font-weight:700;font-size:13px;" id="stageHostName">Host</div>
+                                            <div style="font-size:11px;color:var(--text-secondary);" id="stageHostSub">@username</div>
+                                        </div>
+                                        <button class="btn btn-primary btn-sm" id="stageFollowBtn" style="margin-left:6px;">Ikuti</button>
+                                    </div>
+                                    <div style="display:flex;gap:8px;align-items:center;">
+                                        <span class="badge-live">LIVE</span>
+                                        <span class="badge-viewers" id="stageViewers">👁 0</span>
+                                        <span class="badge-viewers" style="color:var(--accent-gold);" id="stageTotalGifts">🪙 0</span>
+                                    </div>
+                                </div>
+
+                                <div class="gift-banner-overlay" id="giftBannerOverlay"></div>
+                                <div class="floating-fx-layer" id="floatingFxLayer"></div>
+                            </div>
+
+                            <div class="stage-footer">
+                                <div style="min-width:0;flex:1;">
+                                    <h2 style="font-size:17px;font-weight:700;margin-bottom:4px;" id="stageTitle">Judul Siaran</h2>
+                                    <div style="font-size:12.5px;color:var(--text-secondary);" id="stageCategory">Kategori</div>
+                                </div>
+                                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                    <button class="btn btn-secondary btn-sm" id="btnSendHeart">❤️ Suka</button>
+                                    <button class="btn btn-secondary btn-sm" id="btnDmHost">💬 Chat Host</button>
+                                    <button class="btn btn-gold btn-sm" id="btnOpenGiftDrawer">🎁 Kirim Gift / Sawer</button>
+                                </div>
+                            </div>
+
+                            <div class="quick-gift-bar" id="quickGiftBar"></div>
+                        </div>
+
+                        <div class="chat-panel">
+                            <div class="chat-header">
+                                <span>💬 Live Chat</span>
+                                <span style="font-size:12px;color:var(--accent-emerald);font-weight:600;">● Real-time</span>
+                            </div>
+                            <div class="chat-messages" id="liveChatMessages"></div>
+                            <form class="chat-form" id="liveChatForm">
+                                <input type="text" id="liveChatInput" placeholder="Tulis pesan live chat..." autocomplete="off">
+                                <button type="submit" class="btn btn-primary btn-sm">Kirim</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 2: PILIHAN KREATOR / ARTIS -->
+            <section class="view-section" id="view-creators">
+                <div class="section-header">
+                    <div>
+                        <h1>Pilihan Kreator & Artis</h1>
+                        <p class="section-subtitle">Temukan kreator musik, gaming, talkshow, dan dance terbaik di LIVEGO.</p>
+                    </div>
+                    <input type="text" class="input-field" id="creatorSearchInput" placeholder="Cari nama atau @username..." style="max-width:260px;">
+                </div>
+
+                <div class="chip-row" id="creatorCategoryChips">
+                    <button class="chip active" data-cat="Semua">Semua</button>
+                    <button class="chip" data-cat="Musik">🎵 Musik</button>
+                    <button class="chip" data-cat="Gaming">🎮 Gaming</button>
+                    <button class="chip" data-cat="Talkshow">🎙️ Talkshow</button>
+                    <button class="chip" data-cat="Dance">💃 Dance</button>
+                    <button class="chip" data-cat="Hiburan">✨ Hiburan</button>
+                </div>
+
+                <div class="creators-grid" id="creatorsGrid"></div>
+            </section>
+
+            <!-- VIEW 3: STATUS KREATOR & KOMENTAR PEMILIK AKUN -->
+            <section class="view-section" id="view-status">
+                <div class="section-header">
+                    <div>
+                        <h1>Status Kreator & Komentar</h1>
+                        <p class="section-subtitle">Lihat update terbaru dari kreator/artis, bagikan statusmu, dan berdiskusi di kolom komentar.</p>
+                    </div>
+                </div>
+
+                <div class="status-layout">
+                    <div class="composer-card">
+                        <div style="font-weight:700;margin-bottom:10px;">Buat Status Baru</div>
+                        <textarea id="statusContentInput" placeholder="Bagikan kabar, jadwal live, atau sapa pengikutmu di LIVEGO..."></textarea>
+                        <div class="composer-controls">
+                            <div class="composer-selects">
+                                <select id="statusMoodInput" class="input-select" style="width:auto;">
+                                    <option value="✨ Semangat">✨ Semangat</option>
+                                    <option value="🎵 Lagi di Studio">🎵 Lagi di Studio</option>
+                                    <option value="🔥 On Fire">🔥 On Fire</option>
+                                    <option value="🎙️ Persiapan Live">🎙️ Persiapan Live</option>
+                                    <option value="☕ Santai">☕ Santai</option>
+                                </select>
+                                <select id="statusTagInput" class="input-select" style="width:auto;">
+                                    <option value="Umum">Tag: Umum</option>
+                                    <option value="Musik">Tag: Musik</option>
+                                    <option value="Gaming">Tag: Gaming</option>
+                                    <option value="Talkshow">Tag: Talkshow</option>
+                                    <option value="Dance">Tag: Dance</option>
+                                    <option value="Hiburan">Tag: Hiburan</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary btn-sm" id="btnPostStatus">Publikasikan Status</button>
+                        </div>
+                    </div>
+
+                    <div id="statusesFeed"></div>
+                </div>
+            </section>
+
+            <!-- VIEW 4: CHAT ANTAR PROFIL AKUN (DM) -->
+            <section class="view-section" id="view-messages">
+                <div class="section-header">
+                    <div>
+                        <h1>Chat Antar Profil Akun</h1>
+                        <p class="section-subtitle">Kirim pesan langsung secara pribadi ke kreator, artis, atau pengguna LIVEGO lainnya.</p>
+                    </div>
+                </div>
+
+                <div class="dm-layout">
+                    <div class="dm-list-panel">
+                        <div class="dm-list-header">
+                            <div style="font-weight:700;">Percakapan</div>
+                            <input type="text" id="dmUserSearch" class="input-field" placeholder="Cari akun untuk mulai chat...">
+                        </div>
+                        <div class="dm-list-scroll" id="dmConversationsList"></div>
+                    </div>
+
+                    <div class="dm-chat-panel">
+                        <div class="chat-header" id="dmChatHeader">
+                            <span>Pilih percakapan atau cari profil akun</span>
+                        </div>
+                        <div class="dm-messages-scroll" id="dmMessagesList">
+                            <div class="empty-state">Pilih akun di sebelah kiri untuk mulai berkirim pesan pribadi.</div>
+                        </div>
+                        <form class="chat-form" id="dmSendForm" style="display:none;">
+                            <input type="text" id="dmMessageInput" placeholder="Tulis pesan pribadi..." autocomplete="off">
+                            <button type="submit" class="btn btn-primary btn-sm">Kirim</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 5: DEPOSIT KOIN -->
+            <section class="view-section" id="view-deposit">
+                <div class="section-header">
+                    <div>
+                        <h1>Deposit Koin LIVEGO</h1>
+                        <p class="section-subtitle">Isi saldo koin untuk membeli Gift Coin, Gift Binatang, dan Gift Saweran lainnya.</p>
+                    </div>
+                    <div class="coin-pill" style="height:44px;font-size:15px;">
+                        <span>Saldo Anda:</span>
+                        <span>🪙</span>
+                        <span id="depositBalanceValue">0</span>
+                    </div>
+                </div>
+
+                <h3 style="margin-bottom:12px;font-size:15px;">1. Pilih Paket Koin</h3>
+                <div class="deposit-grid" id="depositPackagesGrid"></div>
+
+                <h3 style="margin-bottom:12px;font-size:15px;">2. Pilih Metode Pembayaran</h3>
+                <div class="payment-methods-grid" id="paymentMethodsGrid"></div>
+
+                <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px;">
+                    <div>
+                        <div style="font-size:12.5px;color:var(--text-secondary);">Ringkasan Deposit</div>
+                        <div style="font-size:18px;font-weight:700;margin-top:2px;" id="depositSummaryText">Pilih paket koin & metode pembayaran</div>
+                    </div>
+                    <button class="btn btn-gold" id="btnConfirmDeposit" style="height:44px;padding:0 26px;font-size:14px;">
+                        ⚡ Konfirmasi Deposit Sekarang
+                    </button>
+                </div>
+
+                <div class="card">
+                    <h3 style="margin-bottom:14px;font-size:15px;">Riwayat Transaksi Koin & Gift</h3>
+                    <div class="tx-list" id="depositTxList">
+                        <div class="empty-state" style="padding:20px;">Login untuk melihat riwayat transaksi kamu.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 6: MENU PROFIL AKUN -->
+            <section class="view-section" id="view-profile">
+                <div class="section-header">
+                    <div>
+                        <h1>Menu Profil Akun</h1>
+                        <p class="section-subtitle">Kelola identitas akun, mode kreator, saldo koin, dan koneksi server online api.php.</p>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" id="btnLogoutProfile" style="display:none;">🚪 Keluar Akun</button>
+                </div>
+
+                <div id="profileGuestBox" class="card empty-state" style="display:none;">
+                    <div style="font-size:38px;margin-bottom:10px;">👤</div>
+                    <h2 style="margin-bottom:6px;">Belum Masuk Akun</h2>
+                    <p style="margin-bottom:16px;">Masuk atau daftar akun LIVEGO agar profil, koin, status, dan chat tersimpan secara online di perangkat manapun.</p>
+                    <button class="btn btn-primary" id="btnProfileLoginPrompt">Masuk / Daftar Sekarang</button>
+                </div>
+
+                <div id="profileAuthContent" class="profile-grid" style="display:none;">
+                    <div class="card">
+                        <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;">
+                            <div class="avatar avatar-lg" id="myProfileAvatar"></div>
+                            <div>
+                                <h2 id="myProfileName" style="font-size:20px;">Nama</h2>
+                                <div style="color:var(--text-secondary);font-size:13px;" id="myProfileHandle">@username</div>
+                                <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;">
+                                    <span class="tag-pill" id="myProfileRoleBadge">Viewer</span>
+                                    <span class="tag-pill" style="color:var(--accent-gold);" id="myProfileCoinsBadge">🪙 0 Koin</span>
+                                    <span class="tag-pill" style="color:var(--accent-emerald);" id="myProfileEarnedBadge">💎 0 Saweran</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form id="profileEditForm">
+                            <div class="form-group">
+                                <label>Nama Tampilan</label>
+                                <input type="text" id="profDisplayName" class="input-field" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Bio Profil</label>
+                                <textarea id="profBio" class="input-field" style="height:80px;padding:10px 12px;resize:vertical;"></textarea>
+                            </div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                                <div class="form-group">
+                                    <label>Tipe Akun</label>
+                                    <select id="profRole" class="input-select">
+                                        <option value="viewer">Penonton (Viewer)</option>
+                                        <option value="creator">Kreator / Artis</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Kategori Utama</label>
+                                    <select id="profCategory" class="input-select">
+                                        <option value="Musik">Musik</option>
+                                        <option value="Gaming">Gaming</option>
+                                        <option value="Talkshow">Talkshow</option>
+                                        <option value="Dance">Dance</option>
+                                        <option value="Hiburan">Hiburan</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Lokasi</label>
+                                <input type="text" id="profLocation" class="input-field" placeholder="Contoh: Jakarta, ID">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Simpan Perubahan Profil</button>
+                        </form>
+                    </div>
+
+                    <div style="display:flex;flex-direction:column;gap:18px;">
+                        <div class="card">
+                            <h3 style="margin-bottom:8px;font-size:15px;">🌐 Koneksi Server Online (api.php)</h3>
+                            <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:12px;">
+                                Atur URL <code>api.php</code> agar akun LIVEGO bisa login online dari perangkat manapun (HP, Laptop, atau GitHub Pages).
+                            </p>
+                            <div class="form-group">
+                                <label>Endpoint URL api.php</label>
+                                <input type="text" id="apiEndpointInput" class="input-field" placeholder="./api.php atau https://domain-anda.com/api.php">
+                            </div>
+                            <div style="display:flex;gap:8px;">
+                                <button type="button" class="btn btn-secondary btn-sm" id="btnSaveApiEndpoint">Simpan & Tes Koneksi</button>
+                                <button type="button" class="btn btn-ghost btn-sm" id="btnResetApiEndpoint">Reset Default</button>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3 style="margin-bottom:12px;font-size:15px;">📊 Ringkasan Akun</h3>
+                            <div class="creator-stats" style="border:none;padding:0;">
+                                <div>
+                                    <div class="stat-val" id="myStatFollowers">0</div>
+                                    <div class="stat-lbl">Pengikut</div>
+                                </div>
+                                <div>
+                                    <div class="stat-val" id="myStatFollowing">0</div>
+                                    <div class="stat-lbl">Mengikuti</div>
+                                </div>
+                                <div>
+                                    <div class="stat-val" style="color:var(--accent-gold);" id="myStatCoins">0</div>
+                                    <div class="stat-lbl">Koin Aktif</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-nav">
+        <button class="active" data-view="live"><span>📺</span><span>Live</span></button>
+        <button data-view="creators"><span>🌟</span><span>Kreator</span></button>
+        <button data-view="status"><span>📝</span><span>Status</span></button>
+        <button data-view="messages"><span>💬</span><span>Chat</span></button>
+        <button data-view="deposit"><span>🪙</span><span>Deposit</span></button>
+        <button data-view="profile"><span>👤</span><span>Profil</span></button>
+    </nav>
+</div>
+
+<!-- MODAL: AUTH (LOGIN & DAFTAR AKUN) -->
+<div class="modal-backdrop" id="authModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>Akun LIVEGO Online</h2>
+            <button class="modal-close" data-close="authModal">✕</button>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" id="tabLoginBtn">Masuk Akun</button>
+            <button class="tab-btn" id="tabRegisterBtn">Daftar Akun Baru</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Username atau Email</label>
+                <input type="text" id="loginIdentifier" class="input-field" placeholder="demo_user atau demo@livego.id" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPassword" class="input-field" placeholder="Masukkan password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" style="margin-bottom:10px;">Masuk Sekarang</button>
+            <button type="button" class="btn btn-secondary btn-block btn-sm" id="btnFillDemo">
+                ⚡ Coba Akun Demo (demo_user / livego123)
+            </button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="registerForm" style="display:none;">
+            <div class="form-group">
+                <label>Nama Tampilan</label>
+                <input type="text" id="regDisplayName" class="input-field" placeholder="Contoh: Rina Putri" required>
+            </div>
+            <div class="form-group">
+                <label>Username (tanpa spasi)</label>
+                <input type="text" id="regUsername" class="input-field" placeholder="contoh: rina_live" required>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="regEmail" class="input-field" placeholder="email@contoh.com" required>
+            </div>
+            <div class="form-group">
+                <label>Password (min. 6 karakter)</label>
+                <input type="password" id="regPassword" class="input-field" placeholder="Minimal 6 karakter" required>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="form-group">
+                    <label>Daftar Sebagai</label>
+                    <select id="regRole" class="input-select">
+                        <option value="viewer">Penonton</option>
+                        <option value="creator">Kreator / Artis</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Kategori Minat</label>
+                    <select id="regCategory" class="input-select">
+                        <option value="Musik">Musik</option>
+                        <option value="Gaming">Gaming</option>
+                        <option value="Talkshow">Talkshow</option>
+                        <option value="Dance">Dance</option>
+                        <option value="Hiburan">Hiburan</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Daftar & Dapat Bonus 250 Koin 🪙</button>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: GIFT DRAWER (COIN, BINATANG, SAWERAN) -->
+<div class="modal-backdrop" id="giftModal">
+    <div class="modal modal-wide">
+        <div class="modal-header">
+            <div>
+                <h2>🎁 Kirim Gift & Saweran</h2>
+                <div style="font-size:12.5px;color:var(--text-secondary);" id="giftTargetLabel">Untuk kreator</div>
+            </div>
+            <button class="modal-close" data-close="giftModal">✕</button>
+        </div>
+
+        <div class="chip-row" id="giftCategoryChips" style="margin-bottom:14px;">
+            <button class="chip active" data-gcat="all">Semua Gift</button>
+            <button class="chip" data-gcat="binatang">🦁 Gift Binatang</button>
+            <button class="chip" data-gcat="saweran">🌹 Saweran & Koin</button>
+            <button class="chip" data-gcat="sultan">👑 Sultan</button>
+        </div>
+
+        <div class="gift-grid" id="giftCatalogGrid"></div>
+
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+            <span style="font-size:12.5px;color:var(--text-secondary);">Jumlah:</span>
+            <button type="button" class="chip gift-qty-btn active" data-qty="1">x1</button>
+            <button type="button" class="chip gift-qty-btn" data-qty="5">x5</button>
+            <button type="button" class="chip gift-qty-btn" data-qty="10">x10</button>
+            <input type="text" id="giftNoteInput" class="input-field" placeholder="Pesan saweran (opsional)..." style="flex:1;min-width:180px;">
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--border-subtle);">
+            <div>
+                <div style="font-size:12px;color:var(--text-secondary);">Saldo Anda: <strong style="color:var(--accent-gold);" id="giftModalBalance">🪙 0</strong></div>
+                <div style="font-size:13px;font-weight:700;" id="giftTotalCostLabel">Pilih gift terlebih dahulu</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn-secondary btn-sm" id="btnGiftGoDeposit">+ Deposit Koin</button>
+                <button type="button" class="btn btn-gold" id="btnSendGiftConfirm">Kirim Gift Sekarang</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: MULAI SIARAN LIVE -->
+<div class="modal-backdrop" id="startLiveModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>📡 Mulai Siaran LIVE</h2>
+            <button class="modal-close" data-close="startLiveModal">✕</button>
+        </div>
+        <form id="startLiveForm">
+            <div class="form-group">
+                <label>Judul Siaran Live</label>
+                <input type="text" id="startLiveTitle" class="input-field" placeholder="Contoh: Ngobrol Santai & Request Lagu!" required>
+            </div>
+            <div class="form-group">
+                <label>Kategori</label>
+                <select id="startLiveCategory" class="input-select">
+                    <option value="Musik">🎵 Musik</option>
+                    <option value="Gaming">🎮 Gaming</option>
+                    <option value="Talkshow">🎙️ Talkshow</option>
+                    <option value="Dance">💃 Dance</option>
+                    <option value="Hiburan">✨ Hiburan</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Pilih Sampul / Latar Panggung</label>
+                <select id="startLiveThumb" class="input-select">
+                    <option value="assets/img/live_music.jpg">Studio Musik Akustik</option>
+                    <option value="assets/img/live_gaming.jpg">Setup Gaming Esports</option>
+                    <option value="assets/img/live_talkshow.jpg">Studio Podcast / Talkshow</option>
+                    <option value="assets/img/live_dance.jpg">Studio Dance Urban</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">🔴 Tayangkan LIVE Sekarang</button>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: PROFIL PUBLIK KREATOR / PENGGUNA -->
+<div class="modal-backdrop" id="publicProfileModal">
+    <div class="modal modal-wide">
+        <div class="modal-header">
+            <h2>Profil Akun</h2>
+            <button class="modal-close" data-close="publicProfileModal">✕</button>
+        </div>
+        <div id="publicProfileBody"></div>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
