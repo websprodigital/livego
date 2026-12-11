@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LIVEGO — Aplikasi Live Chat, Kreator, Gift Saweran & Sosial Media</title>
-    <meta name="description" content="LIVEGO adalah platform Live Chat dan Live Streaming sosial media untuk menonton kreator & artis favorit, mengirim gift coin & binatang, deposit koin, melihat status, komentar, dan chat antar profil akun.">
+    <title>LIVEGO — Aplikasi Live Chat & Live Streaming</title>
+    <meta name="description" content="LIVEGO adalah platform Live Chat dan Live Streaming Reels 9:16 dengan Coin saweran, Deposit Coin, Kreator, dan Chat Antar Profil.">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FF3358'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800' font-size='28'%3ELG%3C/text%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -633,12 +633,36 @@ img {
     vertical-align: middle;
 }
 
-/* --- Live Room Theater --- */
+/* Vector SVG Graphic Icons */
+.svg-icon {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.svg-icon-sm {
+    width: 15px;
+    height: 15px;
+}
+
+.svg-icon-lg {
+    width: 22px;
+    height: 22px;
+}
+
+/* --- Live Room Theater (Reels 9:16) --- */
 .live-theater {
     display: grid;
-    grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
-    gap: 18px;
-    align-items: stretch;
+    grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
 }
 
 .stage-panel {
@@ -652,7 +676,8 @@ img {
 
 .stage-video-wrap {
     position: relative;
-    aspect-ratio: 16 / 9;
+    width: 100%;
+    aspect-ratio: 9 / 16;
     background: #080A0E;
     overflow: hidden;
 }
@@ -662,35 +687,108 @@ img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: filter 0.25s ease, transform 0.25s ease;
+}
+
+.stage-video-wrap video.mirror {
+    transform: scaleX(-1);
+}
+
+/* Beauty Filters for Live Camera */
+.stage-video-wrap video.beauty-soft {
+    filter: brightness(1.12) contrast(1.04) saturate(1.10);
+}
+
+.stage-video-wrap video.beauty-glow {
+    filter: brightness(1.20) contrast(1.06) saturate(1.16);
+}
+
+.stage-video-wrap video.beauty-hd {
+    filter: brightness(1.10) contrast(1.14) saturate(1.12);
+}
+
+.beauty-sheen {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    background: radial-gradient(circle at 50% 35%, rgba(255, 240, 232, 0.14), rgba(255, 255, 255, 0) 68%);
+}
+
+.beauty-sheen.active {
+    opacity: 1;
 }
 
 .stage-top-bar {
     position: absolute;
-    top: 14px;
-    left: 14px;
-    right: 14px;
+    top: 12px;
+    left: 12px;
+    right: 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     z-index: 4;
 }
 
 .host-pill {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     background: rgba(11, 13, 17, 0.78);
     backdrop-filter: blur(10px);
-    padding: 6px 12px 6px 6px;
+    padding: 5px 10px 5px 5px;
     border-radius: var(--radius-pill);
     border: 1px solid rgba(255, 255, 255, 0.12);
+    max-width: 64%;
+}
+
+/* Bottom Controls Inside 9:16 Camera Column */
+.camera-bottom-controls {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 14px;
+    z-index: 7;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.cam-ctrl-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    background: rgba(11, 13, 17, 0.78);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+    transition: background 0.18s, transform 0.15s, border-color 0.18s;
+}
+
+.cam-ctrl-btn:hover {
+    background: rgba(25, 31, 43, 0.92);
+    transform: translateY(-1px);
+}
+
+.cam-ctrl-btn.active {
+    background: rgba(255, 51, 88, 0.88);
+    border-color: rgba(255, 255, 255, 0.3);
 }
 
 .gift-banner-overlay {
     position: absolute;
-    left: 16px;
-    bottom: 72px;
+    left: 12px;
+    right: 12px;
+    bottom: 66px;
     z-index: 6;
     display: flex;
     flex-direction: column;
@@ -704,10 +802,11 @@ img {
     gap: 10px;
     background: rgba(17, 21, 30, 0.92);
     border: 1px solid rgba(255, 184, 0, 0.45);
-    padding: 8px 16px;
+    padding: 8px 14px;
     border-radius: var(--radius-pill);
     box-shadow: var(--shadow-md);
     animation: slideGift 0.35s ease;
+    align-self: flex-start;
 }
 
 @keyframes slideGift {
@@ -716,8 +815,14 @@ img {
 }
 
 .gift-banner-icon {
-    font-size: 28px;
-    line-height: 1;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent-gold-soft);
+    color: var(--accent-gold);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
 }
 
 .floating-fx-layer {
@@ -730,23 +835,23 @@ img {
 
 .floating-emoji {
     position: absolute;
-    bottom: 16px;
-    font-size: 30px;
+    bottom: 64px;
+    font-size: 26px;
     animation: floatUp 2.6s ease-out forwards;
 }
 
 @keyframes floatUp {
     0% { transform: translateY(0) scale(0.7); opacity: 0; }
     15% { opacity: 1; transform: translateY(-30px) scale(1.1); }
-    100% { transform: translateY(-280px) scale(1.25); opacity: 0; }
+    100% { transform: translateY(-320px) scale(1.2); opacity: 0; }
 }
 
 .stage-footer {
-    padding: 16px 18px;
+    padding: 14px 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    gap: 10px;
     flex-wrap: wrap;
     border-top: 1px solid var(--border-subtle);
 }
@@ -754,8 +859,8 @@ img {
 .quick-gift-bar {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 12px 18px;
+    gap: 7px;
+    padding: 12px 16px;
     background: rgba(255, 255, 255, 0.02);
     border-top: 1px solid var(--border-subtle);
     flex-wrap: wrap;
@@ -764,7 +869,7 @@ img {
 .quick-gift-btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     padding: 6px 11px;
     border-radius: var(--radius-pill);
     background: var(--bg-elevated);
@@ -785,6 +890,18 @@ img {
     font-size: 11.5px;
 }
 
+/* Upload Photo Box */
+.photo-upload-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+    background: var(--bg-elevated);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    flex-wrap: wrap;
+}
+
 /* Live Chat Panel */
 .chat-panel {
     background: var(--bg-surface);
@@ -792,7 +909,7 @@ img {
     border-radius: var(--radius-lg);
     display: flex;
     flex-direction: column;
-    height: 580px;
+    height: 700px;
     overflow: hidden;
 }
 
@@ -1507,16 +1624,19 @@ img {
         </div>
 
         <div class="topbar-search">
-            <span class="search-icon">🔍</span>
-            <input type="text" id="globalSearchInput" placeholder="Cari kreator, artis, atau ruang live...">
+            <span class="search-icon">
+                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
+            <input type="text" id="globalSearchInput" placeholder="Cari kreator atau ruang live...">
         </div>
 
         <div class="topbar-actions">
             <button class="btn btn-primary btn-sm" id="btnOpenStartLive" title="Mulai Siaran Live">
-                <span>📡</span><span>Mulai Live</span>
+                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                <span>Mulai Live</span>
             </button>
-            <button class="coin-pill" id="topbarCoinBtn" title="Saldo Koin & Deposit">
-                <span>🪙</span>
+            <button class="coin-pill" id="topbarCoinBtn" title="Saldo Coin & Deposit">
+                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.4-1.5-2.5-1.5-1.6 0-2.7.9-2.7 2.1 0 1.3 1 1.8 2.7 2.1 1.7.3 2.7.8 2.7 2.2 0 1.3-1.2 2.1-2.8 2.1-1.2 0-2.2-.5-2.7-1.5"/><path d="M12 6.5v1.5m0 8v1.5"/></svg>
                 <span id="topbarCoinValue">0</span>
                 <span style="font-size:11px;opacity:.85;">+ Top Up</span>
             </button>
@@ -1525,82 +1645,72 @@ img {
     </header>
 
     <div class="workspace">
-        <!-- Sidebar Navigation -->
+        <!-- Sidebar Navigation (Vector Graphic Icons) -->
         <aside class="sidebar">
             <button class="nav-item active" data-view="live" id="navLive">
-                <span class="nav-icon">📺</span>
+                <span class="nav-icon">
+                    <svg class="svg-icon" viewBox="0 0 24 24"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>
+                </span>
                 <span>Live Sekarang</span>
                 <span class="nav-badge" id="navLiveCount">0</span>
             </button>
             <button class="nav-item" data-view="creators" id="navCreators">
-                <span class="nav-icon">🌟</span>
+                <span class="nav-icon">
+                    <svg class="svg-icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </span>
                 <span>Kreator & Artis</span>
             </button>
-            <button class="nav-item" data-view="status" id="navStatus">
-                <span class="nav-icon">📝</span>
-                <span>Status & Komentar</span>
-            </button>
             <button class="nav-item" data-view="messages" id="navMessages">
-                <span class="nav-icon">💬</span>
+                <span class="nav-icon">
+                    <svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </span>
                 <span>Chat Antar Profil</span>
                 <span class="nav-badge" id="navDmBadge" style="display:none;">0</span>
             </button>
             <button class="nav-item" data-view="deposit" id="navDeposit">
-                <span class="nav-icon">🪙</span>
-                <span>Deposit Koin</span>
+                <span class="nav-icon">
+                    <svg class="svg-icon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                </span>
+                <span>Deposit Coin</span>
             </button>
             <button class="nav-item" data-view="profile" id="navProfile">
-                <span class="nav-icon">👤</span>
+                <span class="nav-icon">
+                    <svg class="svg-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </span>
                 <span>Profil Akun</span>
             </button>
-
-            <div class="sidebar-footer">
-                <div class="server-indicator" id="btnServerConfig" title="Klik untuk atur URL Server api.php">
-                    <span class="dot dot-online" id="serverDot"></span>
-                    <div style="min-width:0;flex:1;">
-                        <div style="font-weight:700;color:var(--text-primary);font-size:12px;" id="serverStatusText">API Terhubung</div>
-                        <div style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="serverUrlLabel">./api.php</div>
-                    </div>
-                </div>
-                <a href="https://github.com/websprodigital/livego" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" style="justify-content:flex-start;">
-                    <span>🐙</span><span>GitHub LIVEGO</span>
-                </a>
-            </div>
         </aside>
 
         <!-- Main View Area -->
         <main class="main-content">
-            <!-- VIEW 1: LIVE STREAMING & LIVE ROOM -->
+            <!-- VIEW 1: LIVE STREAMING & 9:16 REELS LIVE ROOM -->
             <section class="view-section active" id="view-live">
                 <div id="liveListContainer">
                     <div class="section-header">
                         <div>
                             <h1>Siaran Live Sekarang</h1>
-                            <p class="section-subtitle">Tonton kreator & artis favorit, ngobrol langsung di live chat, dan kirim gift saweran.</p>
+                            <p class="section-subtitle">Tonton siaran langsung, ngobrol di live chat, dan kirim saweran Coin.</p>
                         </div>
-                        <button class="btn btn-primary" id="btnStartLiveHero">📡 Mulai Siaran Live</button>
-                    </div>
-
-                    <div class="chip-row" id="liveCategoryChips">
-                        <button class="chip active" data-cat="Semua">Semua</button>
-                        <button class="chip" data-cat="Musik">🎵 Musik</button>
-                        <button class="chip" data-cat="Gaming">🎮 Gaming</button>
-                        <button class="chip" data-cat="Talkshow">🎙️ Talkshow</button>
-                        <button class="chip" data-cat="Dance">💃 Dance</button>
-                        <button class="chip" data-cat="Hiburan">✨ Hiburan</button>
+                        <button class="btn btn-primary" id="btnStartLiveHero">
+                            <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                            <span>Mulai Live</span>
+                        </button>
                     </div>
 
                     <div class="live-grid" id="liveRoomsGrid"></div>
                 </div>
 
-                <!-- Interactive Live Room Theater -->
+                <!-- Interactive Live Room Theater (Reels 9:16) -->
                 <div id="liveRoomTheater" style="display:none;">
                     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:12px;flex-wrap:wrap;">
-                        <button class="btn btn-secondary btn-sm" id="btnBackToLiveList">← Kembali ke Daftar Live</button>
-                        <div style="display:flex;gap:8px;align-items:center;">
-                            <button class="btn btn-secondary btn-sm" id="btnToggleCamera" style="display:none;">📷 Aktifkan Kamera</button>
-                            <button class="btn btn-primary btn-sm" id="btnEndMyLive" style="display:none;">⏹ Akhiri Siaran</button>
-                        </div>
+                        <button class="btn btn-secondary btn-sm" id="btnBackToLiveList">
+                            <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+                            <span>Kembali</span>
+                        </button>
+                        <button class="btn btn-primary btn-sm" id="btnEndMyLive" style="display:none;">
+                            <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                            <span>Akhiri Siaran</span>
+                        </button>
                     </div>
 
                     <div class="live-theater">
@@ -1608,35 +1718,57 @@ img {
                             <div class="stage-video-wrap">
                                 <img id="stageThumb" src="" alt="Live Stream Stage">
                                 <video id="stageCameraVideo" autoplay muted playsinline style="display:none;"></video>
+                                <div class="beauty-sheen" id="beautySheen"></div>
+
                                 <div class="stage-top-bar">
                                     <div class="host-pill" id="stageHostPill" style="cursor:pointer;">
                                         <div class="avatar avatar-sm" id="stageHostAvatar"></div>
-                                        <div>
-                                            <div style="font-weight:700;font-size:13px;" id="stageHostName">Host</div>
-                                            <div style="font-size:11px;color:var(--text-secondary);" id="stageHostSub">@username</div>
+                                        <div style="min-width:0;">
+                                            <div style="font-weight:700;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="stageHostName">Host</div>
+                                            <div style="font-size:10.5px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="stageHostSub">@username</div>
                                         </div>
-                                        <button class="btn btn-primary btn-sm" id="stageFollowBtn" style="margin-left:6px;">Ikuti</button>
+                                        <button class="btn btn-primary btn-sm" id="stageFollowBtn" style="margin-left:4px;height:26px;padding:0 9px;font-size:11px;">Ikuti</button>
                                     </div>
-                                    <div style="display:flex;gap:8px;align-items:center;">
+                                    <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">
                                         <span class="badge-live">LIVE</span>
-                                        <span class="badge-viewers" id="stageViewers">👁 0</span>
-                                        <span class="badge-viewers" style="color:var(--accent-gold);" id="stageTotalGifts">🪙 0</span>
+                                        <span class="badge-viewers" id="stageViewers">0</span>
+                                        <span class="badge-viewers" style="color:var(--accent-gold);" id="stageTotalGifts">0</span>
                                     </div>
                                 </div>
 
                                 <div class="gift-banner-overlay" id="giftBannerOverlay"></div>
                                 <div class="floating-fx-layer" id="floatingFxLayer"></div>
+
+                                <!-- Kontrol Kamera Posisi Bawah di Dalam Kolom Kamera 9:16 -->
+                                <div class="camera-bottom-controls" id="cameraBottomControls" style="display:none;">
+                                    <button type="button" class="cam-ctrl-btn" id="btnFlipCamera" title="Putar Kamera Depan / Belakang">
+                                        <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                                        <span>Putar Kamera</span>
+                                    </button>
+                                    <button type="button" class="cam-ctrl-btn active" id="btnBeautyFilter" title="Filter Kecantikan Kamera">
+                                        <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+                                        <span id="beautyFilterLabel">Filter: Cerah</span>
+                                    </button>
+                                </div>
                             </div>
 
                             <div class="stage-footer">
                                 <div style="min-width:0;flex:1;">
-                                    <h2 style="font-size:17px;font-weight:700;margin-bottom:4px;" id="stageTitle">Judul Siaran</h2>
-                                    <div style="font-size:12.5px;color:var(--text-secondary);" id="stageCategory">Kategori</div>
+                                    <h2 style="font-size:16px;font-weight:700;" id="stageTitle">Live</h2>
                                 </div>
-                                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                                    <button class="btn btn-secondary btn-sm" id="btnSendHeart">❤️ Suka</button>
-                                    <button class="btn btn-secondary btn-sm" id="btnDmHost">💬 Chat Host</button>
-                                    <button class="btn btn-gold btn-sm" id="btnOpenGiftDrawer">🎁 Kirim Gift / Sawer</button>
+                                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                    <button class="btn btn-secondary btn-sm" id="btnSendHeart">
+                                        <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                                        <span>Suka</span>
+                                    </button>
+                                    <button class="btn btn-secondary btn-sm" id="btnDmHost">
+                                        <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                                        <span>Chat</span>
+                                    </button>
+                                    <button class="btn btn-gold btn-sm" id="btnOpenGiftDrawer">
+                                        <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.4-1.5-2.5-1.5-1.6 0-2.7.9-2.7 2.1 0 1.3 1 1.8 2.7 2.1 1.7.3 2.7.8 2.7 2.2 0 1.3-1.2 2.1-2.8 2.1-1.2 0-2.2-.5-2.7-1.5"/><path d="M12 6.5v1.5m0 8v1.5"/></svg>
+                                        <span>Sawer Coin</span>
+                                    </button>
                                 </div>
                             </div>
 
@@ -1645,7 +1777,10 @@ img {
 
                         <div class="chat-panel">
                             <div class="chat-header">
-                                <span>💬 Live Chat</span>
+                                <span style="display:inline-flex;align-items:center;gap:8px;">
+                                    <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                                    <span>Live Chat</span>
+                                </span>
                                 <span style="font-size:12px;color:var(--accent-emerald);font-weight:600;">● Real-time</span>
                             </div>
                             <div class="chat-messages" id="liveChatMessages"></div>
@@ -1663,68 +1798,20 @@ img {
                 <div class="section-header">
                     <div>
                         <h1>Pilihan Kreator & Artis</h1>
-                        <p class="section-subtitle">Temukan kreator musik, gaming, talkshow, dan dance terbaik di LIVEGO.</p>
+                        <p class="section-subtitle">Temukan kreator aktif, tonton live, atau kirim pesan pribadi.</p>
                     </div>
                     <input type="text" class="input-field" id="creatorSearchInput" placeholder="Cari nama atau @username..." style="max-width:260px;">
-                </div>
-
-                <div class="chip-row" id="creatorCategoryChips">
-                    <button class="chip active" data-cat="Semua">Semua</button>
-                    <button class="chip" data-cat="Musik">🎵 Musik</button>
-                    <button class="chip" data-cat="Gaming">🎮 Gaming</button>
-                    <button class="chip" data-cat="Talkshow">🎙️ Talkshow</button>
-                    <button class="chip" data-cat="Dance">💃 Dance</button>
-                    <button class="chip" data-cat="Hiburan">✨ Hiburan</button>
                 </div>
 
                 <div class="creators-grid" id="creatorsGrid"></div>
             </section>
 
-            <!-- VIEW 3: STATUS KREATOR & KOMENTAR PEMILIK AKUN -->
-            <section class="view-section" id="view-status">
-                <div class="section-header">
-                    <div>
-                        <h1>Status Kreator & Komentar</h1>
-                        <p class="section-subtitle">Lihat update terbaru dari kreator/artis, bagikan statusmu, dan berdiskusi di kolom komentar.</p>
-                    </div>
-                </div>
-
-                <div class="status-layout">
-                    <div class="composer-card">
-                        <div style="font-weight:700;margin-bottom:10px;">Buat Status Baru</div>
-                        <textarea id="statusContentInput" placeholder="Bagikan kabar, jadwal live, atau sapa pengikutmu di LIVEGO..."></textarea>
-                        <div class="composer-controls">
-                            <div class="composer-selects">
-                                <select id="statusMoodInput" class="input-select" style="width:auto;">
-                                    <option value="✨ Semangat">✨ Semangat</option>
-                                    <option value="🎵 Lagi di Studio">🎵 Lagi di Studio</option>
-                                    <option value="🔥 On Fire">🔥 On Fire</option>
-                                    <option value="🎙️ Persiapan Live">🎙️ Persiapan Live</option>
-                                    <option value="☕ Santai">☕ Santai</option>
-                                </select>
-                                <select id="statusTagInput" class="input-select" style="width:auto;">
-                                    <option value="Umum">Tag: Umum</option>
-                                    <option value="Musik">Tag: Musik</option>
-                                    <option value="Gaming">Tag: Gaming</option>
-                                    <option value="Talkshow">Tag: Talkshow</option>
-                                    <option value="Dance">Tag: Dance</option>
-                                    <option value="Hiburan">Tag: Hiburan</option>
-                                </select>
-                            </div>
-                            <button class="btn btn-primary btn-sm" id="btnPostStatus">Publikasikan Status</button>
-                        </div>
-                    </div>
-
-                    <div id="statusesFeed"></div>
-                </div>
-            </section>
-
-            <!-- VIEW 4: CHAT ANTAR PROFIL AKUN (DM) -->
+            <!-- VIEW 3: CHAT ANTAR PROFIL AKUN (DM) -->
             <section class="view-section" id="view-messages">
                 <div class="section-header">
                     <div>
                         <h1>Chat Antar Profil Akun</h1>
-                        <p class="section-subtitle">Kirim pesan langsung secara pribadi ke kreator, artis, atau pengguna LIVEGO lainnya.</p>
+                        <p class="section-subtitle">Kirim pesan langsung secara pribadi ke kreator atau pengguna LIVEGO lainnya.</p>
                     </div>
                 </div>
 
@@ -1752,21 +1839,21 @@ img {
                 </div>
             </section>
 
-            <!-- VIEW 5: DEPOSIT KOIN -->
+            <!-- VIEW 4: DEPOSIT COIN (50, 100, 300, 500 @ Rp 100/Coin) -->
             <section class="view-section" id="view-deposit">
                 <div class="section-header">
                     <div>
-                        <h1>Deposit Koin LIVEGO</h1>
-                        <p class="section-subtitle">Isi saldo koin untuk membeli Gift Coin, Gift Binatang, dan Gift Saweran lainnya.</p>
+                        <h1>Deposit Coin LIVEGO</h1>
+                        <p class="section-subtitle">Harga 1 Coin = Rp 100. Pilih paket Coin untuk sawer kreator favoritmu.</p>
                     </div>
                     <div class="coin-pill" style="height:44px;font-size:15px;">
                         <span>Saldo Anda:</span>
-                        <span>🪙</span>
                         <span id="depositBalanceValue">0</span>
+                        <span>Coin</span>
                     </div>
                 </div>
 
-                <h3 style="margin-bottom:12px;font-size:15px;">1. Pilih Paket Koin</h3>
+                <h3 style="margin-bottom:12px;font-size:15px;">1. Pilih Paket Coin</h3>
                 <div class="deposit-grid" id="depositPackagesGrid"></div>
 
                 <h3 style="margin-bottom:12px;font-size:15px;">2. Pilih Metode Pembayaran</h3>
@@ -1775,35 +1862,37 @@ img {
                 <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px;">
                     <div>
                         <div style="font-size:12.5px;color:var(--text-secondary);">Ringkasan Deposit</div>
-                        <div style="font-size:18px;font-weight:700;margin-top:2px;" id="depositSummaryText">Pilih paket koin & metode pembayaran</div>
+                        <div style="font-size:18px;font-weight:700;margin-top:2px;" id="depositSummaryText">Pilih paket Coin & metode pembayaran</div>
                     </div>
                     <button class="btn btn-gold" id="btnConfirmDeposit" style="height:44px;padding:0 26px;font-size:14px;">
-                        ⚡ Konfirmasi Deposit Sekarang
+                        Konfirmasi Deposit Sekarang
                     </button>
                 </div>
 
                 <div class="card">
-                    <h3 style="margin-bottom:14px;font-size:15px;">Riwayat Transaksi Koin & Gift</h3>
+                    <h3 style="margin-bottom:14px;font-size:15px;">Riwayat Transaksi Coin</h3>
                     <div class="tx-list" id="depositTxList">
                         <div class="empty-state" style="padding:20px;">Login untuk melihat riwayat transaksi kamu.</div>
                     </div>
                 </div>
             </section>
 
-            <!-- VIEW 6: MENU PROFIL AKUN -->
+            <!-- VIEW 5: MENU PROFIL AKUN (+ UPLOAD FOTO PROFIL HINGGA 1 GB) -->
             <section class="view-section" id="view-profile">
                 <div class="section-header">
                     <div>
                         <h1>Menu Profil Akun</h1>
-                        <p class="section-subtitle">Kelola identitas akun, mode kreator, saldo koin, dan koneksi server online api.php.</p>
+                        <p class="section-subtitle">Kelola identitas akun, foto profil, mode kreator, dan saldo Coin.</p>
                     </div>
-                    <button class="btn btn-secondary btn-sm" id="btnLogoutProfile" style="display:none;">🚪 Keluar Akun</button>
+                    <button class="btn btn-secondary btn-sm" id="btnLogoutProfile" style="display:none;">
+                        <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        <span>Keluar Akun</span>
+                    </button>
                 </div>
 
                 <div id="profileGuestBox" class="card empty-state" style="display:none;">
-                    <div style="font-size:38px;margin-bottom:10px;">👤</div>
                     <h2 style="margin-bottom:6px;">Belum Masuk Akun</h2>
-                    <p style="margin-bottom:16px;">Masuk atau daftar akun LIVEGO agar profil, koin, status, dan chat tersimpan secara online di perangkat manapun.</p>
+                    <p style="margin-bottom:16px;">Masuk atau daftar akun LIVEGO agar profil, Coin, dan chat tersimpan online di perangkat manapun.</p>
                     <button class="btn btn-primary" id="btnProfileLoginPrompt">Masuk / Daftar Sekarang</button>
                 </div>
 
@@ -1815,10 +1904,22 @@ img {
                                 <h2 id="myProfileName" style="font-size:20px;">Nama</h2>
                                 <div style="color:var(--text-secondary);font-size:13px;" id="myProfileHandle">@username</div>
                                 <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;">
-                                    <span class="tag-pill" id="myProfileRoleBadge">Viewer</span>
-                                    <span class="tag-pill" style="color:var(--accent-gold);" id="myProfileCoinsBadge">🪙 0 Koin</span>
-                                    <span class="tag-pill" style="color:var(--accent-emerald);" id="myProfileEarnedBadge">💎 0 Saweran</span>
+                                    <span class="tag-pill" id="myProfileRoleBadge">Penonton</span>
+                                    <span class="tag-pill" style="color:var(--accent-gold);" id="myProfileCoinsBadge">0 Coin</span>
+                                    <span class="tag-pill" style="color:var(--accent-emerald);" id="myProfileEarnedBadge">Saweran: 0 Coin</span>
                                 </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Upload Foto Profil (Kapasitas hingga 1 GB)</label>
+                            <div class="photo-upload-box">
+                                <label for="profPhotoInput" class="btn btn-secondary btn-sm" style="cursor:pointer;margin:0;">
+                                    <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                    <span>Pilih Foto Profil</span>
+                                </label>
+                                <input type="file" id="profPhotoInput" accept="image/*" style="display:none;">
+                                <div style="font-size:12px;color:var(--text-secondary);" id="photoUploadStatus">Format JPG, PNG, WEBP, GIF • Maks. 1 GB</div>
                             </div>
                         </div>
 
@@ -1827,32 +1928,18 @@ img {
                                 <label>Nama Tampilan</label>
                                 <input type="text" id="profDisplayName" class="input-field" required>
                             </div>
-                            <div class="form-group">
-                                <label>Bio Profil</label>
-                                <textarea id="profBio" class="input-field" style="height:80px;padding:10px 12px;resize:vertical;"></textarea>
-                            </div>
                             <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
                                 <div class="form-group">
                                     <label>Tipe Akun</label>
                                     <select id="profRole" class="input-select">
-                                        <option value="viewer">Penonton (Viewer)</option>
+                                        <option value="viewer">Penonton</option>
                                         <option value="creator">Kreator / Artis</option>
                                     </select>
                                 </div>
                                 <div class="form-group">
-                                    <label>Kategori Utama</label>
-                                    <select id="profCategory" class="input-select">
-                                        <option value="Musik">Musik</option>
-                                        <option value="Gaming">Gaming</option>
-                                        <option value="Talkshow">Talkshow</option>
-                                        <option value="Dance">Dance</option>
-                                        <option value="Hiburan">Hiburan</option>
-                                    </select>
+                                    <label>Lokasi</label>
+                                    <input type="text" id="profLocation" class="input-field" placeholder="Contoh: Jakarta, ID">
                                 </div>
-                            </div>
-                            <div class="form-group">
-                                <label>Lokasi</label>
-                                <input type="text" id="profLocation" class="input-field" placeholder="Contoh: Jakarta, ID">
                             </div>
                             <button type="submit" class="btn btn-primary">Simpan Perubahan Profil</button>
                         </form>
@@ -1860,22 +1947,7 @@ img {
 
                     <div style="display:flex;flex-direction:column;gap:18px;">
                         <div class="card">
-                            <h3 style="margin-bottom:8px;font-size:15px;">🌐 Koneksi Server Online (api.php)</h3>
-                            <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:12px;">
-                                Atur URL <code>api.php</code> agar akun LIVEGO bisa login online dari perangkat manapun (HP, Laptop, atau GitHub Pages).
-                            </p>
-                            <div class="form-group">
-                                <label>Endpoint URL api.php</label>
-                                <input type="text" id="apiEndpointInput" class="input-field" placeholder="./api.php atau https://domain-anda.com/api.php">
-                            </div>
-                            <div style="display:flex;gap:8px;">
-                                <button type="button" class="btn btn-secondary btn-sm" id="btnSaveApiEndpoint">Simpan & Tes Koneksi</button>
-                                <button type="button" class="btn btn-ghost btn-sm" id="btnResetApiEndpoint">Reset Default</button>
-                            </div>
-                        </div>
-
-                        <div class="card">
-                            <h3 style="margin-bottom:12px;font-size:15px;">📊 Ringkasan Akun</h3>
+                            <h3 style="margin-bottom:12px;font-size:15px;">Ringkasan Akun</h3>
                             <div class="creator-stats" style="border:none;padding:0;">
                                 <div>
                                     <div class="stat-val" id="myStatFollowers">0</div>
@@ -1887,7 +1959,7 @@ img {
                                 </div>
                                 <div>
                                     <div class="stat-val" style="color:var(--accent-gold);" id="myStatCoins">0</div>
-                                    <div class="stat-lbl">Koin Aktif</div>
+                                    <div class="stat-lbl">Coin Aktif</div>
                                 </div>
                             </div>
                         </div>
@@ -1897,14 +1969,28 @@ img {
         </main>
     </div>
 
-    <!-- Mobile Bottom Navigation -->
+    <!-- Mobile Bottom Navigation (Vector Graphic Icons) -->
     <nav class="mobile-nav">
-        <button class="active" data-view="live"><span>📺</span><span>Live</span></button>
-        <button data-view="creators"><span>🌟</span><span>Kreator</span></button>
-        <button data-view="status"><span>📝</span><span>Status</span></button>
-        <button data-view="messages"><span>💬</span><span>Chat</span></button>
-        <button data-view="deposit"><span>🪙</span><span>Deposit</span></button>
-        <button data-view="profile"><span>👤</span><span>Profil</span></button>
+        <button class="active" data-view="live">
+            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>
+            <span>Live</span>
+        </button>
+        <button data-view="creators">
+            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Kreator</span>
+        </button>
+        <button data-view="messages">
+            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Chat</span>
+        </button>
+        <button data-view="deposit">
+            <svg class="svg-icon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <span>Deposit</span>
+        </button>
+        <button data-view="profile">
+            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Profil</span>
+        </button>
     </nav>
 </div>
 
@@ -1921,7 +2007,6 @@ img {
             <button class="tab-btn" id="tabRegisterBtn">Daftar Akun Baru</button>
         </div>
 
-        <!-- Login Form -->
         <form id="loginForm">
             <div class="form-group">
                 <label>Username atau Email</label>
@@ -1933,11 +2018,10 @@ img {
             </div>
             <button type="submit" class="btn btn-primary btn-block" style="margin-bottom:10px;">Masuk Sekarang</button>
             <button type="button" class="btn btn-secondary btn-block btn-sm" id="btnFillDemo">
-                ⚡ Coba Akun Demo (demo_user / livego123)
+                Coba Akun Demo (demo_user / livego123)
             </button>
         </form>
 
-        <!-- Register Form -->
         <form id="registerForm" style="display:none;">
             <div class="form-group">
                 <label>Nama Tampilan</label>
@@ -1955,108 +2039,49 @@ img {
                 <label>Password (min. 6 karakter)</label>
                 <input type="password" id="regPassword" class="input-field" placeholder="Minimal 6 karakter" required>
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                <div class="form-group">
-                    <label>Daftar Sebagai</label>
-                    <select id="regRole" class="input-select">
-                        <option value="viewer">Penonton</option>
-                        <option value="creator">Kreator / Artis</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Kategori Minat</label>
-                    <select id="regCategory" class="input-select">
-                        <option value="Musik">Musik</option>
-                        <option value="Gaming">Gaming</option>
-                        <option value="Talkshow">Talkshow</option>
-                        <option value="Dance">Dance</option>
-                        <option value="Hiburan">Hiburan</option>
-                    </select>
-                </div>
+            <div class="form-group">
+                <label>Daftar Sebagai</label>
+                <select id="regRole" class="input-select">
+                    <option value="viewer">Penonton</option>
+                    <option value="creator">Kreator / Artis</option>
+                </select>
             </div>
-            <button type="submit" class="btn btn-primary btn-block">Daftar & Dapat Bonus 250 Koin 🪙</button>
+            <button type="submit" class="btn btn-primary btn-block">Daftar & Dapat Bonus 50 Coin</button>
         </form>
     </div>
 </div>
 
-<!-- MODAL: GIFT DRAWER (COIN, BINATANG, SAWERAN) -->
+<!-- MODAL: KIRIM COIN (HANYA COIN, 1 COIN = Rp 100) -->
 <div class="modal-backdrop" id="giftModal">
     <div class="modal modal-wide">
         <div class="modal-header">
             <div>
-                <h2>🎁 Kirim Gift & Saweran</h2>
-                <div style="font-size:12.5px;color:var(--text-secondary);" id="giftTargetLabel">Untuk kreator</div>
+                <h2>Kirim Saweran Coin</h2>
+                <div style="font-size:12.5px;color:var(--text-secondary);" id="giftTargetLabel">Harga 1 Coin = Rp 100</div>
             </div>
             <button class="modal-close" data-close="giftModal">✕</button>
         </div>
 
-        <div class="chip-row" id="giftCategoryChips" style="margin-bottom:14px;">
-            <button class="chip active" data-gcat="all">Semua Gift</button>
-            <button class="chip" data-gcat="binatang">🦁 Gift Binatang</button>
-            <button class="chip" data-gcat="saweran">🌹 Saweran & Koin</button>
-            <button class="chip" data-gcat="sultan">👑 Sultan</button>
-        </div>
-
         <div class="gift-grid" id="giftCatalogGrid"></div>
 
-        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
-            <span style="font-size:12.5px;color:var(--text-secondary);">Jumlah:</span>
-            <button type="button" class="chip gift-qty-btn active" data-qty="1">x1</button>
-            <button type="button" class="chip gift-qty-btn" data-qty="5">x5</button>
-            <button type="button" class="chip gift-qty-btn" data-qty="10">x10</button>
-            <input type="text" id="giftNoteInput" class="input-field" placeholder="Pesan saweran (opsional)..." style="flex:1;min-width:180px;">
+        <div style="margin-bottom:12px;">
+            <input type="text" id="giftNoteInput" class="input-field" placeholder="Pesan saweran (opsional)...">
         </div>
 
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--border-subtle);">
             <div>
-                <div style="font-size:12px;color:var(--text-secondary);">Saldo Anda: <strong style="color:var(--accent-gold);" id="giftModalBalance">🪙 0</strong></div>
-                <div style="font-size:13px;font-weight:700;" id="giftTotalCostLabel">Pilih gift terlebih dahulu</div>
+                <div style="font-size:12px;color:var(--text-secondary);">Saldo Anda: <strong style="color:var(--accent-gold);" id="giftModalBalance">0 Coin</strong></div>
+                <div style="font-size:13px;font-weight:700;" id="giftTotalCostLabel">Total: 10 Coin (Rp 1.000)</div>
             </div>
             <div style="display:flex;gap:8px;">
-                <button type="button" class="btn btn-secondary btn-sm" id="btnGiftGoDeposit">+ Deposit Koin</button>
-                <button type="button" class="btn btn-gold" id="btnSendGiftConfirm">Kirim Gift Sekarang</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnGiftGoDeposit">+ Deposit Coin</button>
+                <button type="button" class="btn btn-gold" id="btnSendGiftConfirm">Kirim Coin Sekarang</button>
             </div>
         </div>
     </div>
 </div>
 
-<!-- MODAL: MULAI SIARAN LIVE -->
-<div class="modal-backdrop" id="startLiveModal">
-    <div class="modal">
-        <div class="modal-header">
-            <h2>📡 Mulai Siaran LIVE</h2>
-            <button class="modal-close" data-close="startLiveModal">✕</button>
-        </div>
-        <form id="startLiveForm">
-            <div class="form-group">
-                <label>Judul Siaran Live</label>
-                <input type="text" id="startLiveTitle" class="input-field" placeholder="Contoh: Ngobrol Santai & Request Lagu!" required>
-            </div>
-            <div class="form-group">
-                <label>Kategori</label>
-                <select id="startLiveCategory" class="input-select">
-                    <option value="Musik">🎵 Musik</option>
-                    <option value="Gaming">🎮 Gaming</option>
-                    <option value="Talkshow">🎙️ Talkshow</option>
-                    <option value="Dance">💃 Dance</option>
-                    <option value="Hiburan">✨ Hiburan</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Pilih Sampul / Latar Panggung</label>
-                <select id="startLiveThumb" class="input-select">
-                    <option value="assets/img/live_music.jpg">Studio Musik Akustik</option>
-                    <option value="assets/img/live_gaming.jpg">Setup Gaming Esports</option>
-                    <option value="assets/img/live_talkshow.jpg">Studio Podcast / Talkshow</option>
-                    <option value="assets/img/live_dance.jpg">Studio Dance Urban</option>
-                </select>
-            </div>
-            <button type="submit" class="btn btn-primary btn-block">🔴 Tayangkan LIVE Sekarang</button>
-        </form>
-    </div>
-</div>
-
-<!-- MODAL: PROFIL PUBLIK KREATOR / PENGGUNA -->
+<!-- MODAL: PROFIL PUBLIK -->
 <div class="modal-backdrop" id="publicProfileModal">
     <div class="modal modal-wide">
         <div class="modal-header">
@@ -2067,7 +2092,6 @@ img {
     </div>
 </div>
 
-<!-- Toast Container -->
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
@@ -2087,40 +2111,22 @@ window.LIVEGO_CONFIG = {
 
 
 /**
- * LIVEGO Local Interactive Fallback Engine
- * Aktif otomatis hanya jika index.html dibuka langsung tanpa server PHP (file:// atau static preview).
+ * LIVEGO Local Interactive Fallback Engine v2.0.0
+ * Aktif otomatis jika index.html dibuka langsung tanpa server PHP.
  * Jika api.php online tersedia, aplikasi selalu menggunakan api.php secara penuh.
  */
 window.LIVEGO_LOCAL_ENGINE = (function () {
-    const DB_KEY = 'livego_local_preview_db_v1';
+    const DB_KEY = 'livego_local_preview_db_v2';
 
     const GIFTS = [
-        { id: 'koin_emas', name: 'Koin Emas', category: 'coin', icon: '🪙', price: 10, effect: 'sparkle' },
-        { id: 'mawar', name: 'Mawar Merah', category: 'saweran', icon: '🌹', price: 15, effect: 'float' },
-        { id: 'kopi_santai', name: 'Kopi Susu', category: 'saweran', icon: '☕', price: 25, effect: 'float' },
-        { id: 'tepuk_tangan', name: 'Tepuk Tangan', category: 'saweran', icon: '👏', price: 50, effect: 'burst' },
-        { id: 'mik_emas', name: 'Mikrofon Emas', category: 'saweran', icon: '🎙️', price: 100, effect: 'burst' },
-        { id: 'roket', name: 'Roket Meluncur', category: 'saweran', icon: '🚀', price: 250, effect: 'banner' },
-        { id: 'mobil_sport', name: 'Mobil Sport', category: 'sultan', icon: '🏎️', price: 500, effect: 'mega' },
-        { id: 'mahkota', name: 'Mahkota Sultan', category: 'sultan', icon: '👑', price: 1000, effect: 'mega' },
-        { id: 'istana', name: 'Istana Berlian', category: 'sultan', icon: '🏰', price: 2500, effect: 'mega' },
-        { id: 'kucing_gemoy', name: 'Kucing Gemoy', category: 'binatang', icon: '🐱', price: 20, effect: 'float' },
-        { id: 'anjing_imut', name: 'Puppy Setia', category: 'binatang', icon: '🐶', price: 30, effect: 'float' },
-        { id: 'panda_imut', name: 'Panda Imut', category: 'binatang', icon: '🐼', price: 60, effect: 'burst' },
-        { id: 'rubah_api', name: 'Rubah Api', category: 'binatang', icon: '🦊', price: 120, effect: 'banner' },
-        { id: 'elang_emas', name: 'Elang Emas', category: 'binatang', icon: '🦅', price: 200, effect: 'banner' },
-        { id: 'paus_biru', name: 'Paus Biru', category: 'binatang', icon: '🐳', price: 350, effect: 'mega' },
-        { id: 'singa_emas', name: 'Singa Emas', category: 'binatang', icon: '🦁', price: 750, effect: 'mega' },
-        { id: 'naga_langit', name: 'Naga Langit', category: 'binatang', icon: '🐉', price: 1500, effect: 'mega' }
+        { id: 'coin', name: 'Coin', category: 'coin', price: 1, price_idr: 100, effect: 'sparkle' }
     ];
 
     const PACKAGES = [
-        { id: 'pkg_100', coins: 100, bonus: 0, price_idr: 10000, label: 'Starter' },
-        { id: 'pkg_300', coins: 300, bonus: 30, price_idr: 29000, label: 'Hemat' },
-        { id: 'pkg_600', coins: 600, bonus: 80, price_idr: 55000, label: 'Populer' },
-        { id: 'pkg_1500', coins: 1500, bonus: 250, price_idr: 135000, label: 'Favorit' },
-        { id: 'pkg_3500', coins: 3500, bonus: 700, price_idr: 300000, label: 'VIP' },
-        { id: 'pkg_10000', coins: 10000, bonus: 2500, price_idr: 850000, label: 'Sultan' }
+        { id: 'pkg_50',  coins: 50,  bonus: 0, price_idr: 5000,  label: '50 Coin' },
+        { id: 'pkg_100', coins: 100, bonus: 0, price_idr: 10000, label: '100 Coin' },
+        { id: 'pkg_300', coins: 300, bonus: 0, price_idr: 30000, label: '300 Coin' },
+        { id: 'pkg_500', coins: 500, bonus: 0, price_idr: 50000, label: '500 Coin' }
     ];
 
     const METHODS = [
@@ -2133,67 +2139,54 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
     ];
 
     function nowStr() {
-        const d = new Date();
-        return d.toISOString().slice(0, 19).replace('T', ' ');
+        return new Date().toISOString().slice(0, 19).replace('T', ' ');
     }
 
-    function makeSvgThumb(title, emoji, c1, c2) {
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="800" height="450" fill="url(#g)"/><circle cx="640" cy="110" r="140" fill="rgba(255,255,255,0.06)"/><circle cx="150" cy="360" r="170" fill="rgba(255,255,255,0.05)"/><text x="50%" y="46%" dominant-baseline="middle" text-anchor="middle" font-size="92">${emoji}</text><text x="50%" y="68%" dominant-baseline="middle" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="700" font-size="28" opacity="0.92">${title}</text></svg>`;
+    function makeSvgThumb(title, c1, c2) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 800"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="450" height="800" fill="url(#g)"/><circle cx="360" cy="180" r="130" fill="rgba(255,255,255,0.06)"/><circle cx="90" cy="640" r="150" fill="rgba(255,255,255,0.05)"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="700" font-size="26" opacity="0.9">${title}</text></svg>`;
         return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
     }
 
     window.LIVEGO_THUMB_FALLBACKS = {
-        'assets/img/live_music.jpg': makeSvgThumb('Akustik Live Studio', '🎸', '#2B151D', '#131720'),
-        'assets/img/live_gaming.jpg': makeSvgThumb('Esports Live Arena', '🎮', '#112233', '#0D131F'),
-        'assets/img/live_talkshow.jpg': makeSvgThumb('Jakarta Live Talkshow', '🎙️', '#261E14', '#131720'),
-        'assets/img/live_dance.jpg': makeSvgThumb('Urban Dance Stage', '💃', '#132620', '#131720')
+        'assets/img/live_music.jpg': makeSvgThumb('Nadia Kirana Live', '#2B151D', '#131720'),
+        'assets/img/live_gaming.jpg': makeSvgThumb('Rafa Pratama Live', '#112233', '#0D131F'),
+        'assets/img/live_talkshow.jpg': makeSvgThumb('Dimas Saputra Live', '#261E14', '#131720'),
+        'assets/img/live_dance.jpg': makeSvgThumb('Clara Wijaya Live', '#132620', '#131720')
     };
 
     function seed() {
         const now = nowStr();
         return {
-            seq: { users: 6, rooms: 5, live_msgs: 8, statuses: 5, comments: 6, dms: 4, tx: 3 },
+            seq: { users: 6, rooms: 5, live_msgs: 7, dms: 4, tx: 2 },
             users: [
-                { id: 1, username: 'nadia_akustik', display_name: 'Nadia Kirana', email: 'nadia@livego.id', password: 'livego123', role: 'creator', category: 'Musik', bio: 'Penyanyi akustik & penulis lagu dari Bandung. Request lagu favoritmu tiap malam di LIVEGO!', location: 'Bandung, ID', avatar_url: 'assets/img/live_music.jpg', avatar_color: '#FF3358', verified: true, coins: 4200, earned_coins: 18450, is_live: true, followers: [2, 3, 4, 5], following: [2, 3], created_at: now },
-                { id: 2, username: 'rafa_gaming', display_name: 'Rafa Pratama', email: 'rafa@livego.id', password: 'livego123', role: 'creator', category: 'Gaming', bio: 'Pro FPS & Mabar santai setiap sore. Yang kirim Singa Emas langsung mabar 1 squad!', location: 'Jakarta, ID', avatar_url: 'assets/img/live_gaming.jpg', avatar_color: '#0EA5E9', verified: true, coins: 2850, earned_coins: 12900, is_live: true, followers: [1, 3, 5], following: [1, 4], created_at: now },
-                { id: 3, username: 'dimas_talk', display_name: 'Dimas Saputra', email: 'dimas@livego.id', password: 'livego123', role: 'creator', category: 'Talkshow', bio: 'Ngobrol santai soal bisnis kreatif, teknologi, dan curhat malam bareng komunitas LIVEGO.', location: 'Jakarta Selatan, ID', avatar_url: 'assets/img/live_talkshow.jpg', avatar_color: '#F59E0B', verified: true, coins: 3100, earned_coins: 9600, is_live: true, followers: [1, 2, 4, 5], following: [1], created_at: now },
-                { id: 4, username: 'clara_dance', display_name: 'Clara Wijaya', email: 'clara@livego.id', password: 'livego123', role: 'creator', category: 'Dance', bio: 'Koreografer & urban dancer. Live latihan koreo baru + tantangan dance request dari penonton!', location: 'Surabaya, ID', avatar_url: 'assets/img/live_dance.jpg', avatar_color: '#10B981', verified: true, coins: 1950, earned_coins: 14200, is_live: true, followers: [1, 2, 3, 5], following: [1, 3], created_at: now },
-                { id: 5, username: 'demo_user', display_name: 'Budi Santoso', email: 'demo@livego.id', password: 'livego123', role: 'viewer', category: 'Hiburan', bio: 'Penggemar live musik & mabar di LIVEGO. Siap sawer kreator favorit!', location: 'Yogyakarta, ID', avatar_url: '', avatar_color: '#FF6B35', verified: false, coins: 1500, earned_coins: 0, is_live: false, followers: [1], following: [1, 2, 3, 4], created_at: now }
+                { id: 1, username: 'nadia_kirana', display_name: 'Nadia Kirana', email: 'nadia@livego.id', password: 'livego123', role: 'creator', location: 'Bandung, ID', avatar_url: 'assets/img/live_music.jpg', avatar_color: '#FF3358', verified: true, coins: 500, earned_coins: 1850, is_live: true, followers: [2, 3, 4, 5], following: [2, 3], created_at: now },
+                { id: 2, username: 'rafa_pratama', display_name: 'Rafa Pratama', email: 'rafa@livego.id', password: 'livego123', role: 'creator', location: 'Jakarta, ID', avatar_url: 'assets/img/live_gaming.jpg', avatar_color: '#0EA5E9', verified: true, coins: 300, earned_coins: 1290, is_live: true, followers: [1, 3, 5], following: [1, 4], created_at: now },
+                { id: 3, username: 'dimas_saputra', display_name: 'Dimas Saputra', email: 'dimas@livego.id', password: 'livego123', role: 'creator', location: 'Jakarta, ID', avatar_url: 'assets/img/live_talkshow.jpg', avatar_color: '#F59E0B', verified: true, coins: 350, earned_coins: 960, is_live: true, followers: [1, 2, 4, 5], following: [1], created_at: now },
+                { id: 4, username: 'clara_wijaya', display_name: 'Clara Wijaya', email: 'clara@livego.id', password: 'livego123', role: 'creator', location: 'Surabaya, ID', avatar_url: 'assets/img/live_dance.jpg', avatar_color: '#10B981', verified: true, coins: 250, earned_coins: 1420, is_live: true, followers: [1, 2, 3, 5], following: [1, 3], created_at: now },
+                { id: 5, username: 'demo_user', display_name: 'Budi Santoso', email: 'demo@livego.id', password: 'livego123', role: 'viewer', location: 'Yogyakarta, ID', avatar_url: '', avatar_color: '#FF6B35', verified: false, coins: 500, earned_coins: 0, is_live: false, followers: [1], following: [1, 2, 3, 4], created_at: now }
             ],
             sessions: {},
             rooms: [
-                { id: 1, host_id: 1, title: 'Akustik Malam Minggu • Request Lagu Galau & Indie 🎸', category: 'Musik', thumbnail: 'assets/img/live_music.jpg', viewers: 1284, total_gifts: 4850, status: 'live', started_at: now },
-                { id: 2, host_id: 2, title: 'Push Rank Immortal + Mabar Bareng Penonton 🔥', category: 'Gaming', thumbnail: 'assets/img/live_gaming.jpg', viewers: 942, total_gifts: 3120, status: 'live', started_at: now },
-                { id: 3, host_id: 3, title: 'Podcast Malam: Cerita Sukses Kreator & Tanya Jawab', category: 'Talkshow', thumbnail: 'assets/img/live_talkshow.jpg', viewers: 618, total_gifts: 2400, status: 'live', started_at: now },
-                { id: 4, host_id: 4, title: 'Latihan Koreo Hip-Hop Baru + Dance Challenge 💃', category: 'Dance', thumbnail: 'assets/img/live_dance.jpg', viewers: 835, total_gifts: 3950, status: 'live', started_at: now }
+                { id: 1, host_id: 1, title: 'Nadia Kirana Live', thumbnail: 'assets/img/live_music.jpg', viewers: 128, total_gifts: 450, status: 'live', started_at: now },
+                { id: 2, host_id: 2, title: 'Rafa Pratama Live', thumbnail: 'assets/img/live_gaming.jpg', viewers: 94, total_gifts: 310, status: 'live', started_at: now },
+                { id: 3, host_id: 3, title: 'Dimas Saputra Live', thumbnail: 'assets/img/live_talkshow.jpg', viewers: 62, total_gifts: 240, status: 'live', started_at: now },
+                { id: 4, host_id: 4, title: 'Clara Wijaya Live', thumbnail: 'assets/img/live_dance.jpg', viewers: 83, total_gifts: 390, status: 'live', started_at: now }
             ],
             live_messages: [
-                { id: 1, room_id: 1, user_id: 1, type: 'chat', content: 'Halo semua! Selamat datang di panggung akustik LIVEGO 🎸 Mau request lagu apa malam ini?', gift: null, created_at: now },
-                { id: 2, room_id: 1, user_id: 5, type: 'chat', content: 'Kak Nadia suaranya adem banget! Request lagu Tulus dong 🙌', gift: null, created_at: now },
-                { id: 3, room_id: 1, user_id: 3, type: 'gift', content: 'mengirim Kucing Gemoy x2 (40 Koin)', gift: { id: 'kucing_gemoy', name: 'Kucing Gemoy', icon: '🐱', qty: 2, total_coins: 40, effect: 'float' }, created_at: now },
-                { id: 4, room_id: 2, user_id: 2, type: 'chat', content: 'Gas mabar guys! Tulis ID kalian di live chat ya!', gift: null, created_at: now },
-                { id: 5, room_id: 3, user_id: 3, type: 'chat', content: 'Selamat malam teman-teman LIVEGO, topik malam ini bebas curhat & diskusi karier kreatif!', gift: null, created_at: now },
-                { id: 6, room_id: 4, user_id: 4, type: 'chat', content: 'Pemanasan dulu sebelum koreo inti! Drop emoji api kalau siap 🔥', gift: null, created_at: now }
-            ],
-            statuses: [
-                { id: 1, user_id: 1, content: 'Baru selesai latihan 3 lagu akustik baru buat live malam ini! Terima kasih buat semua yang sudah kirim gift Kucing Gemoy & Mawar kemarin ❤️', mood: '🎵 Lagi di Studio', tag: 'Musik', likes: [2, 3, 4, 5], created_at: now },
-                { id: 2, user_id: 2, content: 'Win streak 8x berturut-turut hari ini! Jam 20.00 WIB kita lanjut open mabar di room LIVEGO, siapkan squad terbaik kalian.', mood: '🔥 On Fire', tag: 'Gaming', likes: [1, 5], created_at: now },
-                { id: 3, user_id: 3, content: 'Lagi nyiapin bintang tamu spesial buat Talkshow akhir pekan. Menurut kalian topik apa yang paling seru dibahas bareng?', mood: '🎙️ Persiapan Live', tag: 'Talkshow', likes: [1, 2, 4], created_at: now },
-                { id: 4, user_id: 4, content: 'Koreo baru akhirnya kelar 100%! Yang mau lihat tutorial pelan-pelan mampir ke Live aku sekarang ya 💃✨', mood: '✨ Semangat', tag: 'Dance', likes: [1, 3, 5], created_at: now }
-            ],
-            comments: [
-                { id: 1, status_id: 1, user_id: 5, content: 'Siap merapat kak Nadia! Ditunggu lagu barunya 🎸', created_at: now },
-                { id: 2, status_id: 1, user_id: 3, content: 'Keren banget konsistensinya, sukses terus live-nya!', created_at: now },
-                { id: 3, status_id: 2, user_id: 5, content: 'Ikut mabar bang Rafa, aku support dari belakang!', created_at: now },
-                { id: 4, status_id: 3, user_id: 1, content: 'Bahas tips membangun komunitas kreator yang solid bang!', created_at: now }
+                { id: 1, room_id: 1, user_id: 1, type: 'chat', content: 'Halo semua! Selamat datang di live aku.', gift: null, created_at: now },
+                { id: 2, room_id: 1, user_id: 5, type: 'chat', content: 'Halo kak Nadia!', gift: null, created_at: now },
+                { id: 3, room_id: 1, user_id: 3, type: 'gift', content: 'mengirim 10 Coin (Rp 1.000)', gift: { id: 'coin', name: 'Coin', qty: 10, total_coins: 10, total_idr: 1000, effect: 'sparkle' }, created_at: now },
+                { id: 4, room_id: 2, user_id: 2, type: 'chat', content: 'Halo teman-teman, yuk ngobrol di live chat!', gift: null, created_at: now },
+                { id: 5, room_id: 3, user_id: 3, type: 'chat', content: 'Selamat malam semuanya!', gift: null, created_at: now },
+                { id: 6, room_id: 4, user_id: 4, type: 'chat', content: 'Hai semua, terima kasih sudah mampir!', gift: null, created_at: now }
             ],
             dms: [
-                { id: 1, from_id: 1, to_id: 5, content: 'Halo Budi! Makasih banyak ya sudah sering hadir di live akustik aku 🎸', read: false, created_at: now },
-                { id: 2, from_id: 2, to_id: 5, content: 'Yo bro, nanti malam jadi ikut mabar kan? DM ID game-nya di sini aja!', read: false, created_at: now },
-                { id: 3, from_id: 5, to_id: 1, content: 'Sama-sama kak Nadia! Keren banget lagunya tadi malam 🙌', read: true, created_at: now }
+                { id: 1, from_id: 1, to_id: 5, content: 'Halo Budi, makasih sudah mampir di live!', read: false, created_at: now },
+                { id: 2, from_id: 2, to_id: 5, content: 'Halo bro, nanti malam mampir live ya!', read: false, created_at: now },
+                { id: 3, from_id: 5, to_id: 1, content: 'Sama-sama kak Nadia!', read: true, created_at: now }
             ],
             transactions: [
-                { id: 1, user_id: 5, type: 'deposit', amount_coins: 1500, amount_idr: 135000, method: 'QRIS Instan', invoice: 'INV-LG-20260001', note: 'Deposit Paket Favorit (1500 Koin)', created_at: now }
+                { id: 1, user_id: 5, type: 'deposit', amount_coins: 500, amount_idr: 50000, method: 'QRIS Instan', invoice: 'INV-LG-20260001', note: 'Deposit 500 Coin (Rp 50.000)', created_at: now }
             ]
         };
     }
@@ -2215,8 +2208,8 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
     function pubUser(u, viewerId) {
         return {
             id: u.id, username: u.username, display_name: u.display_name,
-            email: viewerId === u.id ? u.email : '', role: u.role, category: u.category,
-            bio: u.bio, location: u.location, avatar_url: u.avatar_url, avatar_color: u.avatar_color,
+            email: viewerId === u.id ? u.email : '', role: u.role,
+            location: u.location, avatar_url: u.avatar_url, avatar_color: u.avatar_color,
             verified: !!u.verified, coins: viewerId === u.id ? u.coins : null,
             earned_coins: u.earned_coins || 0, is_live: !!u.is_live,
             followers_count: (u.followers || []).length, following_count: (u.following || []).length,
@@ -2259,23 +2252,21 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
                 const u = {
                     id, username: uname, display_name: body.display_name || uname, email: body.email || '',
                     password: body.password || '123456', role: body.role === 'creator' ? 'creator' : 'viewer',
-                    category: body.category || 'Hiburan', bio: 'Pengguna baru LIVEGO.', location: 'Indonesia',
-                    avatar_url: '', avatar_color: '#FF3358', verified: false, coins: 250, earned_coins: 0,
-                    is_live: false, followers: [], following: [1], created_at: nowStr()
+                    location: 'Indonesia', avatar_url: '', avatar_color: '#FF3358', verified: false,
+                    coins: 50, earned_coins: 0, is_live: false, followers: [], following: [1], created_at: nowStr()
                 };
                 db.users.push(u);
                 const tk = 'local_' + Math.random().toString(36).slice(2) + Date.now();
                 db.sessions[tk] = id;
                 saveDb(db);
-                return { ok: true, token: tk, user: pubUser(u, id), message: 'Akun berhasil dibuat! Bonus 250 Koin.' };
+                return { ok: true, token: tk, user: pubUser(u, id), message: 'Akun berhasil dibuat! Bonus 50 Coin.' };
             }
             case 'logout':
                 if (token) delete db.sessions[token];
                 saveDb(db);
                 return { ok: true };
             case 'live_list': {
-                const cat = params.category || 'Semua';
-                const rooms = db.rooms.filter((r) => r.status === 'live' && (cat === 'Semua' || r.category === cat))
+                const rooms = db.rooms.filter((r) => r.status === 'live')
                     .map((r) => ({ ...r, host: pubUser(db.users.find((u) => u.id === r.host_id), meId) }));
                 return { ok: true, rooms };
             }
@@ -2283,7 +2274,7 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
                 const u = needAuth();
                 db.rooms.forEach((r) => { if (r.host_id === u.id) r.status = 'ended'; });
                 const id = db.seq.rooms++;
-                const room = { id, host_id: u.id, title: body.title, category: body.category || 'Hiburan', thumbnail: body.thumbnail || 'assets/img/live_talkshow.jpg', viewers: 1, total_gifts: 0, status: 'live', started_at: nowStr() };
+                const room = { id, host_id: u.id, title: u.display_name + ' Live', thumbnail: u.avatar_url || 'assets/img/live_talkshow.jpg', viewers: 1, total_gifts: 0, status: 'live', started_at: nowStr() };
                 db.rooms.push(room);
                 u.is_live = true; u.role = 'creator';
                 db.live_messages.push({ id: db.seq.live_msgs++, room_id: id, user_id: u.id, type: 'system', content: u.display_name + ' memulai siaran LIVE!', gift: null, created_at: nowStr() });
@@ -2317,9 +2308,8 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
                 return { ok: true, message: { ...msg, user: pubUser(u, u.id) } };
             }
             case 'creators': {
-                const cat = params.category || 'Semua';
                 const q = String(params.q || '').toLowerCase();
-                const list = db.users.filter((u) => u.role === 'creator' && (cat === 'Semua' || u.category === cat) && (!q || (u.display_name + ' ' + u.username + ' ' + u.bio).toLowerCase().includes(q)))
+                const list = db.users.filter((u) => u.role === 'creator' && (!q || (u.display_name + ' ' + u.username).toLowerCase().includes(q)))
                     .map((u) => {
                         const room = db.rooms.find((r) => r.host_id === u.id && r.status === 'live');
                         return { ...pubUser(u, meId), is_live: !!room, live_room_id: room ? room.id : null, live_viewers: room ? room.viewers : 0 };
@@ -2336,9 +2326,15 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
             }
             case 'profile_update': {
                 const u = needAuth();
-                Object.assign(u, { display_name: body.display_name || u.display_name, bio: body.bio ?? u.bio, role: body.role || u.role, category: body.category || u.category, location: body.location || u.location });
+                Object.assign(u, { display_name: body.display_name || u.display_name, role: body.role || u.role, location: body.location || u.location });
                 saveDb(db);
                 return { ok: true, user: pubUser(u, u.id), message: 'Profil berhasil diperbarui.' };
+            }
+            case 'profile_photo_local': {
+                const u = needAuth();
+                u.avatar_url = body.avatar_url || '';
+                saveDb(db);
+                return { ok: true, user: pubUser(u, u.id), message: 'Foto profil berhasil diperbarui!' };
             }
             case 'follow_toggle': {
                 const u = needAuth();
@@ -2356,78 +2352,46 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
                 return { ok: true, is_following: !has, followers_count: t.followers.length };
             }
             case 'gift_catalog':
-                return { ok: true, gifts: GIFTS };
+                return { ok: true, gifts: GIFTS, coin_price_idr: 100 };
             case 'gift_send': {
                 const u = needAuth();
-                const g = GIFTS.find((x) => x.id === body.gift_id);
-                const qty = Math.max(1, Number(body.qty || 1));
-                const cost = g.price * qty;
-                if (u.coins < cost) fail('Saldo koin tidak cukup! Silakan Deposit Koin.', 402);
+                const qty = Math.max(1, Number(body.qty || body.coins || 1));
+                const cost = qty;
+                const totalIdr = qty * 100;
+                if (u.coins < cost) fail('Saldo Coin tidak cukup! Silakan Deposit Coin.', 402);
                 const t = db.users.find((x) => x.id === Number(body.target_user_id));
                 u.coins -= cost;
-                if (t) { t.earned_coins += cost; t.coins += Math.floor(cost * 0.8); }
-                const giftPayload = { ...g, qty, total_coins: cost };
+                if (t) { t.earned_coins += cost; t.coins += cost; }
+                const giftPayload = { id: 'coin', name: 'Coin', qty, total_coins: cost, total_idr: totalIdr, effect: 'sparkle' };
+                const idrText = totalIdr.toLocaleString('id-ID');
                 const txId = db.seq.tx++;
-                db.transactions.push({ id: txId, user_id: u.id, type: 'gift_sent', amount_coins: -cost, amount_idr: 0, method: 'Saldo Koin', invoice: 'GFT-LG-' + String(txId).padStart(6, '0'), note: `Kirim ${g.icon} ${g.name} x${qty} ke ${t ? t.display_name : 'Kreator'}`, created_at: nowStr() });
+                db.transactions.push({ id: txId, user_id: u.id, type: 'gift_sent', amount_coins: -cost, amount_idr: totalIdr, method: 'Saldo Coin', invoice: 'COIN-LG-' + String(txId).padStart(6, '0'), note: `Sawer ${qty} Coin (Rp ${idrText}) ke ${t ? t.display_name : 'Kreator'}`, created_at: nowStr() });
                 let live_message = null;
                 if (Number(body.room_id) > 0) {
                     const r = db.rooms.find((x) => x.id === Number(body.room_id));
                     if (r) r.total_gifts += cost;
-                    live_message = { id: db.seq.live_msgs++, room_id: Number(body.room_id), user_id: u.id, type: 'gift', content: `mengirim ${g.name} x${qty} (${cost} Koin)` + (body.note ? ` — "${body.note}"` : ''), gift: giftPayload, created_at: nowStr() };
+                    live_message = { id: db.seq.live_msgs++, room_id: Number(body.room_id), user_id: u.id, type: 'gift', content: `mengirim ${qty} Coin (Rp ${idrText})` + (body.note ? ` — "${body.note}"` : ''), gift: giftPayload, created_at: nowStr() };
                     db.live_messages.push(live_message);
                 }
                 saveDb(db);
-                return { ok: true, balance: u.coins, gift: giftPayload, live_message, message: `Berhasil mengirim ${g.icon} ${g.name} x${qty}!` };
+                return { ok: true, balance: u.coins, gift: giftPayload, live_message, message: `Berhasil mengirim ${qty} Coin (Rp ${idrText})!` };
             }
             case 'deposit_packages':
-                return { ok: true, packages: PACKAGES, methods: METHODS };
+                return { ok: true, coin_price_idr: 100, packages: PACKAGES, methods: METHODS };
             case 'deposit_create': {
                 const u = needAuth();
                 const pkg = PACKAGES.find((p) => p.id === body.package_id);
                 const pm = METHODS.find((m) => m.id === body.payment_method);
-                const total = pkg.coins + pkg.bonus;
-                u.coins += total;
+                u.coins += pkg.coins;
                 const txId = db.seq.tx++;
-                const tx = { id: txId, user_id: u.id, type: 'deposit', amount_coins: total, amount_idr: pkg.price_idr, method: pm.name, invoice: 'INV-LG-' + String(txId).padStart(6, '0'), note: `Deposit ${pkg.label} (${pkg.coins} + ${pkg.bonus} Bonus Koin)`, created_at: nowStr() };
+                const tx = { id: txId, user_id: u.id, type: 'deposit', amount_coins: pkg.coins, amount_idr: pkg.price_idr, method: pm.name, invoice: 'INV-LG-' + String(txId).padStart(6, '0'), note: `Deposit ${pkg.coins} Coin (Rp ${pkg.price_idr.toLocaleString('id-ID')})`, created_at: nowStr() };
                 db.transactions.push(tx);
                 saveDb(db);
-                return { ok: true, balance: u.coins, transaction: tx, message: `Deposit berhasil! +${total} Koin ditambahkan.` };
+                return { ok: true, balance: u.coins, transaction: tx, message: `Deposit berhasil! +${pkg.coins} Coin ditambahkan.` };
             }
             case 'transactions': {
                 const u = needAuth();
                 return { ok: true, transactions: db.transactions.filter((t) => t.user_id === u.id).slice().reverse() };
-            }
-            case 'statuses_list': {
-                const uid = Number(params.user_id || 0);
-                const list = db.statuses.slice().reverse().filter((s) => !uid || s.user_id === uid).map((s) => ({
-                    ...s,
-                    likes_count: s.likes.length,
-                    liked_by_me: meId ? s.likes.includes(meId) : false,
-                    user: pubUser(db.users.find((u) => u.id === s.user_id), meId),
-                    comments: db.comments.filter((c) => c.status_id === s.id).map((c) => ({ ...c, user: pubUser(db.users.find((u) => u.id === c.user_id), meId) }))
-                }));
-                return { ok: true, statuses: list };
-            }
-            case 'status_create': {
-                const u = needAuth();
-                const id = db.seq.statuses++;
-                db.statuses.push({ id, user_id: u.id, content: body.content, mood: body.mood || '', tag: body.tag || 'Umum', likes: [], created_at: nowStr() });
-                saveDb(db);
-                return { ok: true, message: 'Status berhasil dipublikasikan!' };
-            }
-            case 'status_like': {
-                const u = needAuth();
-                const st = db.statuses.find((s) => s.id === Number(body.status_id));
-                if (st.likes.includes(u.id)) st.likes = st.likes.filter((id) => id !== u.id);
-                else st.likes.push(u.id);
-                saveDb(db);
-                return { ok: true };
-            }
-            case 'status_comment_add': {
-                const u = needAuth();
-                db.comments.push({ id: db.seq.comments++, status_id: Number(body.status_id), user_id: u.id, content: body.content, created_at: nowStr() });
-                saveDb(db);
-                return { ok: true, message: 'Komentar terkirim.' };
             }
             case 'dm_conversations': {
                 const u = needAuth();
@@ -2469,30 +2433,46 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
 
 
 /**
- * LIVEGO Frontend Application (assets/js/app.js)
- * Terhubung ke api.php (mendukung login online lintas perangkat via Bearer Token)
+ * LIVEGO Frontend Application v2.0.0 (assets/js/app.js)
+ * Fitur sederhana & cepat:
+ * - Live Reels 9:16 (auto-aktif kamera, flip depan/belakang, filter kecantikan)
+ * - Gift Coin saja (Rp 100 / Coin) & Deposit Coin (50, 100, 300, 500)
+ * - Kreator & Artis, Chat Antar Profil (DM), Profil Akun + Upload Foto hingga 1 GB
  */
 (function () {
     'use strict';
 
     const STORAGE_TOKEN_KEY = 'livego_auth_token';
-    const STORAGE_API_KEY = 'livego_api_url';
+    const COIN_PRICE_IDR = 100;
+    const MAX_PHOTO_BYTES = 1073741824; // 1 GB
+    const QUICK_COIN_AMOUNTS = [1, 5, 10, 25, 50, 100];
+
+    const BEAUTY_MODES = [
+        { id: 'none', cls: '', sheen: false, label: 'Filter: Normal' },
+        { id: 'soft', cls: 'beauty-soft', sheen: true, label: 'Filter: Cerah' },
+        { id: 'glow', cls: 'beauty-glow', sheen: true, label: 'Filter: Cantik' },
+        { id: 'hd',   cls: 'beauty-hd',   sheen: false, label: 'Filter: Jernih HD' }
+    ];
+
+    const SVG = {
+        coin: `<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.4-1.5-2.5-1.5-1.6 0-2.7.9-2.7 2.1 0 1.3 1 1.8 2.7 2.1 1.7.3 2.7.8 2.7 2.2 0 1.3-1.2 2.1-2.8 2.1-1.2 0-2.2-.5-2.7-1.5"/><path d="M12 6.5v1.5m0 8v1.5"/></svg>`,
+        eye: `<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`,
+        chat: `<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+        video: `<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>`,
+        heart: `<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`
+    };
 
     const state = {
-        apiUrl: localStorage.getItem(STORAGE_API_KEY) || (window.LIVEGO_CONFIG && window.LIVEGO_CONFIG.DEFAULT_API_URL) || './api.php',
+        apiUrl: (window.LIVEGO_CONFIG && window.LIVEGO_CONFIG.DEFAULT_API_URL) || './api.php',
         token: localStorage.getItem(STORAGE_TOKEN_KEY) || '',
         useLocalFallback: false,
         user: null,
         activeView: 'live',
-        liveCategory: 'Semua',
-        creatorCategory: 'Semua',
         rooms: [],
         creators: [],
-        statuses: [],
-        gifts: [],
         depositPackages: [],
         paymentMethods: [],
-        selectedPackageId: 'pkg_600',
+        selectedPackageId: 'pkg_100',
         selectedMethodId: 'qris',
         // Active Live Room
         activeRoomId: null,
@@ -2501,13 +2481,13 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
         shownGiftMsgIds: new Set(),
         livePollTimer: null,
         cameraStream: null,
-        // Gift Modal
+        cameraFacing: 'user',
+        beautyIndex: 1, // Default langsung aktif Filter Cerah agar kamera tampak cerah & jernih
+        // Coin Gift Modal
         giftTargetUserId: null,
         giftTargetName: '',
         giftRoomId: 0,
-        giftCategory: 'all',
-        selectedGiftId: null,
-        giftQty: 1,
+        giftQty: 10,
         // DM
         dmConversations: [],
         activeDmUserId: null,
@@ -2515,7 +2495,6 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
         allUsersCache: []
     };
 
-    // --- Helpers ---
     const $ = (id) => document.getElementById(id);
 
     function esc(str) {
@@ -2564,7 +2543,7 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
             el.style.opacity = '0';
             el.style.transition = 'opacity 0.25s';
             setTimeout(() => el.remove(), 260);
-        }, 3400);
+        }, 3200);
     }
 
     function openModal(id) {
@@ -2597,7 +2576,9 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
             headers['X-LiveGo-Token'] = state.token;
         }
         let body;
-        if (method !== 'GET' && options.body !== undefined) {
+        if (options.formData) {
+            body = options.formData;
+        } else if (method !== 'GET' && options.body !== undefined) {
             headers['Content-Type'] = 'application/json';
             body = JSON.stringify(options.body);
         }
@@ -2608,7 +2589,7 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
         try {
             data = JSON.parse(text);
         } catch (_) {
-            throw new Error('Server tidak mengembalikan JSON valid (pastikan dijalankan di PHP server).');
+            throw new Error('Respon server tidak valid.');
         }
         if (!resp.ok || data.ok === false) {
             const err = new Error(data.error || `HTTP ${resp.status}`);
@@ -2623,11 +2604,8 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
     function setAuth(token, user) {
         state.token = token || '';
         state.user = user || null;
-        if (state.token) {
-            localStorage.setItem(STORAGE_TOKEN_KEY, state.token);
-        } else {
-            localStorage.removeItem(STORAGE_TOKEN_KEY);
-        }
+        if (state.token) localStorage.setItem(STORAGE_TOKEN_KEY, state.token);
+        else localStorage.removeItem(STORAGE_TOKEN_KEY);
         updateAuthUI();
     }
 
@@ -2638,15 +2616,15 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
         const giftBal = $('giftModalBalance');
 
         if (state.user) {
-            authBtn.textContent = `👤 ${state.user.display_name}`;
+            authBtn.textContent = state.user.display_name;
             coinVal.textContent = formatNum(state.user.coins || 0);
             if (depBal) depBal.textContent = formatNum(state.user.coins || 0);
-            if (giftBal) giftBal.textContent = `🪙 ${formatNum(state.user.coins || 0)}`;
+            if (giftBal) giftBal.textContent = `${formatNum(state.user.coins || 0)} Coin`;
         } else {
             authBtn.textContent = 'Masuk / Daftar';
             coinVal.textContent = '0';
             if (depBal) depBal.textContent = '0';
-            if (giftBal) giftBal.textContent = '🪙 0';
+            if (giftBal) giftBal.textContent = '0 Coin';
         }
         renderProfileView();
     }
@@ -2661,27 +2639,15 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
     }
 
     async function checkServerAndSession() {
-        $('serverUrlLabel').textContent = state.apiUrl;
-        if ($('apiEndpointInput')) $('apiEndpointInput').value = state.apiUrl;
         state.useLocalFallback = false;
         try {
             const ping = await api('ping');
-            $('serverDot').className = 'dot dot-online';
-            $('serverStatusText').textContent = `Online • ${ping.users_count} Akun`;
             $('navLiveCount').textContent = ping.live_rooms_count || 0;
-        } catch (e) {
+        } catch (_) {
             if (window.LIVEGO_LOCAL_ENGINE) {
                 state.useLocalFallback = true;
                 const ping = await api('ping');
-                $('serverDot').className = 'dot dot-online';
-                $('serverStatusText').textContent = `Mode Preview • ${ping.users_count} Akun`;
-                $('serverUrlLabel').textContent = 'Lokal (Atur api.php di Profil)';
                 $('navLiveCount').textContent = ping.live_rooms_count || 0;
-            } else {
-                $('serverDot').className = 'dot dot-offline';
-                $('serverStatusText').textContent = 'Server Offline';
-                toast('Tidak dapat terhubung ke api.php. Cek pengaturan URL API di menu Profil.', 'error');
-                return;
             }
         }
 
@@ -2693,7 +2659,7 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
             } else {
                 setAuth('', null);
             }
-        } catch (e) {
+        } catch (_) {
             setAuth('', null);
         }
     }
@@ -2719,15 +2685,16 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
             btn.classList.toggle('active', btn.dataset.view === viewName);
         });
 
-        if (viewName !== 'live') stopLivePolling();
+        if (viewName !== 'live') {
+            stopLivePolling();
+            stopCamera();
+        }
         if (viewName !== 'messages') stopDmPolling();
 
         if (viewName === 'live') {
             if (!state.activeRoomId) loadLiveRooms();
         } else if (viewName === 'creators') {
             loadCreators();
-        } else if (viewName === 'status') {
-            loadStatuses();
         } else if (viewName === 'messages') {
             loadDmView();
         } else if (viewName === 'deposit') {
@@ -2737,10 +2704,10 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
         }
     }
 
-    // --- LIVE ROOMS & THEATER ---
+    // --- LIVE ROOMS & 9:16 REELS THEATER ---
     async function loadLiveRooms() {
         try {
-            const data = await api('live_list', { params: { category: state.liveCategory } });
+            const data = await api('live_list');
             state.rooms = data.rooms || [];
             $('navLiveCount').textContent = state.rooms.length;
             renderLiveRoomsGrid();
@@ -2754,11 +2721,11 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
         const q = ($('globalSearchInput')?.value || '').trim().toLowerCase();
         const filtered = state.rooms.filter((r) => {
             if (!q) return true;
-            return (r.title + ' ' + r.category + ' ' + (r.host?.display_name || '') + ' ' + (r.host?.username || '')).toLowerCase().includes(q);
+            return (r.title + ' ' + (r.host?.display_name || '') + ' ' + (r.host?.username || '')).toLowerCase().includes(q);
         });
 
         if (!filtered.length) {
-            grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Belum ada siaran live di kategori ini. Klik <strong>Mulai Siaran Live</strong> untuk menjadi yang pertama!</div>`;
+            grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Belum ada siaran live. Klik <strong>Mulai Live</strong> untuk langsung siaran!</div>`;
             return;
         }
 
@@ -2772,22 +2739,20 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
                     <div class="live-thumb-overlay">
                         <div class="live-badges">
                             <span class="badge-live">LIVE</span>
-                            <span class="badge-viewers">👁 ${formatNum(r.viewers)}</span>
+                            <span class="badge-viewers">${SVG.eye} ${formatNum(r.viewers)}</span>
                         </div>
-                        <div style="display:flex;justify-content:space-between;align-items:center;">
-                            <span class="tag-pill" style="background:rgba(11,13,17,0.75);color:#fff;">${esc(r.category)}</span>
-                            <span class="badge-viewers" style="color:var(--accent-gold);">🪙 ${formatNum(r.total_gifts)}</span>
+                        <div style="display:flex;justify-content:flex-end;">
+                            <span class="badge-viewers" style="color:var(--accent-gold);">${SVG.coin} ${formatNum(r.total_gifts)}</span>
                         </div>
                     </div>
                 </div>
                 <div class="live-card-body">
                     ${renderAvatarHtml(r.host)}
                     <div style="min-width:0;flex:1;">
-                        <div class="live-card-title">${esc(r.title)}</div>
+                        <div class="live-card-title">${esc(r.host?.display_name || r.title)}</div>
                         <div class="live-card-meta">
-                            <span>${esc(r.host?.display_name || 'Kreator')}</span>
+                            <span>@${esc(r.host?.username || '')}</span>
                             ${r.host?.verified ? '<span class="verified-badge">✓</span>' : ''}
-                            <span>• @${esc(r.host?.username || '')}</span>
                         </div>
                     </div>
                 </div>
@@ -2796,11 +2761,24 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
         }).join('');
 
         grid.querySelectorAll('.live-card').forEach((card) => {
-            card.addEventListener('click', () => enterLiveRoom(Number(card.dataset.roomId)));
+            card.addEventListener('click', () => enterLiveRoom(Number(card.dataset.roomId), false));
         });
     }
 
-    async function enterLiveRoom(roomId) {
+    // Mulai Live 1-Klik: Langsung mulai room & langsung aktif kamera tanpa pilihan apapun
+    async function startInstantLive() {
+        if (!requireLogin('Masuk akun terlebih dahulu untuk memulai siaran LIVE.')) return;
+        try {
+            const res = await api('live_start', { method: 'POST', body: {} });
+            toast('Siaran LIVE dimulai! Kamera aktif.');
+            switchView('live');
+            await enterLiveRoom(res.room.id, true);
+        } catch (err) {
+            toast(err.message, 'error');
+        }
+    }
+
+    async function enterLiveRoom(roomId, autoStartCamera = false) {
         state.activeRoomId = roomId;
         state.lastLiveMsgId = 0;
         $('liveListContainer').style.display = 'none';
@@ -2808,10 +2786,14 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
         $('liveChatMessages').innerHTML = '';
         $('giftBannerOverlay').innerHTML = '';
 
-        await loadGiftsCatalog();
-        renderQuickGiftBar();
+        renderQuickCoinBar();
         await pollLiveRoom(true);
         startLivePolling();
+
+        const isHost = state.user && state.activeRoom && Number(state.activeRoom.host_id) === Number(state.user.id);
+        if (autoStartCamera || isHost) {
+            await startCamera();
+        }
     }
 
     function leaveLiveRoom() {
@@ -2850,21 +2832,21 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
             const stageImg = $('stageThumb');
             stageImg.onerror = () => { stageImg.onerror = null; stageImg.src = fallbackThumb(thumbUrl); };
             stageImg.src = thumbUrl;
-            $('stageTitle').textContent = room.title;
-            $('stageCategory').textContent = `Kategori: ${room.category} • Dimulai ${room.started_at}`;
-            $('stageViewers').textContent = `👁 ${formatNum(room.viewers)}`;
-            $('stageTotalGifts').textContent = `🪙 ${formatNum(room.total_gifts)}`;
+
+            $('stageTitle').textContent = room.host ? room.host.display_name : room.title;
+            $('stageViewers').innerHTML = `${SVG.eye} ${formatNum(room.viewers)}`;
+            $('stageTotalGifts').innerHTML = `${SVG.coin} ${formatNum(room.total_gifts)}`;
 
             if (room.host) {
                 $('stageHostAvatar').outerHTML = renderAvatarHtml(room.host, 'avatar-sm').replace('<div ', '<div id="stageHostAvatar" ');
                 $('stageHostName').innerHTML = `${esc(room.host.display_name)} ${room.host.verified ? '<span class="verified-badge">✓</span>' : ''}`;
                 $('stageHostSub').textContent = `@${room.host.username} • ${formatNum(room.host.followers_count)} pengikut`;
-                const isMe = state.user && state.user.id === room.host.id;
+                const isMe = state.user && Number(state.user.id) === Number(room.host.id);
                 $('stageFollowBtn').style.display = isMe ? 'none' : 'inline-flex';
                 $('stageFollowBtn').textContent = room.host.is_following ? 'Mengikuti' : 'Ikuti';
                 $('stageFollowBtn').className = room.host.is_following ? 'btn btn-secondary btn-sm' : 'btn btn-primary btn-sm';
                 $('btnEndMyLive').style.display = isMe ? 'inline-flex' : 'none';
-                $('btnToggleCamera').style.display = isMe ? 'inline-flex' : 'none';
+                $('cameraBottomControls').style.display = isMe ? 'flex' : 'none';
             }
 
             const msgs = data.messages || [];
@@ -2880,6 +2862,86 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
         }
     }
 
+    // --- CAMERA (Auto-Active, Flip Front/Back, Beauty Filter) ---
+    async function startCamera() {
+        stopCamera();
+        const video = $('stageCameraVideo');
+        const img = $('stageThumb');
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            toast('Browser tidak mendukung akses kamera langsung.', 'error');
+            return;
+        }
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: state.cameraFacing, aspectRatio: { ideal: 9 / 16 } },
+                audio: true
+            });
+            state.cameraStream = stream;
+            video.srcObject = stream;
+            video.style.display = 'block';
+            img.style.display = 'none';
+            applyCameraVisuals();
+        } catch (e) {
+            // Fallback tanpa audio jika mikrofon ditolak
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: state.cameraFacing },
+                    audio: false
+                });
+                state.cameraStream = stream;
+                video.srcObject = stream;
+                video.style.display = 'block';
+                img.style.display = 'none';
+                applyCameraVisuals();
+            } catch (err2) {
+                toast('Izin kamera belum diberikan: ' + err2.message, 'error');
+            }
+        }
+    }
+
+    function stopCamera() {
+        if (state.cameraStream) {
+            state.cameraStream.getTracks().forEach((t) => t.stop());
+            state.cameraStream = null;
+        }
+        const video = $('stageCameraVideo');
+        const img = $('stageThumb');
+        if (video) {
+            video.srcObject = null;
+            video.style.display = 'none';
+        }
+        if (img) img.style.display = 'block';
+    }
+
+    async function flipCamera() {
+        state.cameraFacing = state.cameraFacing === 'user' ? 'environment' : 'user';
+        toast(state.cameraFacing === 'user' ? 'Beralih ke Kamera Depan' : 'Beralih ke Kamera Belakang');
+        await startCamera();
+    }
+
+    function cycleBeautyFilter() {
+        state.beautyIndex = (state.beautyIndex + 1) % BEAUTY_MODES.length;
+        applyCameraVisuals();
+        toast(BEAUTY_MODES[state.beautyIndex].label + ' aktif');
+    }
+
+    function applyCameraVisuals() {
+        const video = $('stageCameraVideo');
+        const sheen = $('beautySheen');
+        const btn = $('btnBeautyFilter');
+        const label = $('beautyFilterLabel');
+        const mode = BEAUTY_MODES[state.beautyIndex];
+
+        if (video) {
+            video.classList.remove('beauty-soft', 'beauty-glow', 'beauty-hd', 'mirror');
+            if (mode.cls) video.classList.add(mode.cls);
+            if (state.cameraFacing === 'user') video.classList.add('mirror');
+        }
+        if (sheen) sheen.classList.toggle('active', mode.sheen);
+        if (btn) btn.classList.toggle('active', mode.id !== 'none');
+        if (label) label.textContent = mode.label;
+    }
+
     function appendLiveMessages(msgs, triggerEffects) {
         const wrap = $('liveChatMessages');
         msgs.forEach((m) => {
@@ -2893,13 +2955,13 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
                     ${renderAvatarHtml(m.user, 'avatar-sm')}
                     <div style="min-width:0;flex:1;">
                         <span class="chat-author" style="color:var(--accent-gold);" data-uid="${m.user?.id || ''}">${esc(m.user?.display_name || 'User')}</span>
-                        <span>${esc(m.gift?.icon || '🎁')} ${esc(m.content)}</span>
+                        <span>${esc(m.content)}</span>
                     </div>
                 `;
                 if (triggerEffects && m.gift && !state.shownGiftMsgIds.has(m.id)) {
                     state.shownGiftMsgIds.add(m.id);
-                    showGiftBanner(m.user?.display_name || 'Penonton', m.gift);
-                    spawnFloatingEmoji(m.gift.icon || '🎁', m.gift.effect === 'mega' ? 10 : 5);
+                    showCoinBanner(m.user?.display_name || 'Penonton', m.gift);
+                    spawnFloatingCoin(6);
                 }
             } else {
                 el.className = 'chat-msg';
@@ -2922,63 +2984,80 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
         wrap.scrollTop = wrap.scrollHeight;
     }
 
-    function showGiftBanner(senderName, gift) {
+    function showCoinBanner(senderName, gift) {
         const overlay = $('giftBannerOverlay');
         const b = document.createElement('div');
         b.className = 'gift-banner';
+        const qty = gift.qty || gift.total_coins || 1;
         b.innerHTML = `
-            <span class="gift-banner-icon">${esc(gift.icon)}</span>
+            <span class="gift-banner-icon">${SVG.coin}</span>
             <div>
                 <div style="font-weight:700;font-size:13px;color:var(--accent-gold);">${esc(senderName)}</div>
-                <div style="font-size:12px;">Mengirim <strong>${esc(gift.name)} x${gift.qty || 1}</strong> (${formatNum(gift.total_coins)} Koin)</div>
+                <div style="font-size:12px;">Mengirim <strong>${formatNum(qty)} Coin</strong> (${formatIdr(qty * COIN_PRICE_IDR)})</div>
             </div>
         `;
         overlay.appendChild(b);
-        setTimeout(() => b.remove(), 4200);
+        setTimeout(() => b.remove(), 4000);
     }
 
-    function spawnFloatingEmoji(emoji, count = 4) {
+    function spawnFloatingCoin(count = 5) {
         const layer = $('floatingFxLayer');
         if (!layer) return;
         for (let i = 0; i < count; i++) {
             setTimeout(() => {
                 const span = document.createElement('span');
                 span.className = 'floating-emoji';
-                span.textContent = emoji;
+                span.style.color = 'var(--accent-gold)';
+                span.innerHTML = SVG.coin;
                 span.style.left = (15 + Math.random() * 70) + '%';
                 layer.appendChild(span);
-                setTimeout(() => span.remove(), 2700);
-            }, i * 160);
+                setTimeout(() => span.remove(), 2600);
+            }, i * 140);
         }
     }
 
-    function renderQuickGiftBar() {
+    function spawnFloatingHeart(count = 5) {
+        const layer = $('floatingFxLayer');
+        if (!layer) return;
+        for (let i = 0; i < count; i++) {
+            setTimeout(() => {
+                const span = document.createElement('span');
+                span.className = 'floating-emoji';
+                span.style.color = 'var(--accent-live)';
+                span.innerHTML = SVG.heart;
+                span.style.left = (15 + Math.random() * 70) + '%';
+                layer.appendChild(span);
+                setTimeout(() => span.remove(), 2600);
+            }, i * 140);
+        }
+    }
+
+    // --- SAWER CEPAT (HANYA COIN) ---
+    function renderQuickCoinBar() {
         const bar = $('quickGiftBar');
-        const quickIds = ['koin_emas', 'mawar', 'kucing_gemoy', 'kopi_santai', 'panda_imut', 'singa_emas', 'naga_langit'];
-        const quickGifts = state.gifts.filter((g) => quickIds.includes(g.id));
         bar.innerHTML = `<span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">Sawer Cepat:</span>` +
-            quickGifts.map((g) => `
-                <button type="button" class="quick-gift-btn" data-gift-id="${g.id}">
-                    <span>${g.icon}</span>
-                    <span>${esc(g.name)}</span>
-                    <span class="quick-gift-price">🪙${g.price}</span>
+            QUICK_COIN_AMOUNTS.map((amt) => `
+                <button type="button" class="quick-gift-btn" data-coins="${amt}">
+                    <span style="color:var(--accent-gold);display:inline-flex;">${SVG.coin}</span>
+                    <span>${amt} Coin</span>
+                    <span class="quick-gift-price">${formatIdr(amt * COIN_PRICE_IDR)}</span>
                 </button>
             `).join('');
 
         bar.querySelectorAll('.quick-gift-btn').forEach((btn) => {
-            btn.addEventListener('click', () => quickSendGift(btn.dataset.giftId));
+            btn.addEventListener('click', () => quickSendCoin(Number(btn.dataset.coins)));
         });
     }
 
-    async function quickSendGift(giftId) {
-        if (!requireLogin('Masuk untuk mengirim Gift Saweran.')) return;
+    async function quickSendCoin(coins) {
+        if (!requireLogin('Masuk untuk mengirim Coin.')) return;
         if (!state.activeRoom) return;
         try {
             const res = await api('gift_send', {
                 method: 'POST',
                 body: {
-                    gift_id: giftId,
-                    qty: 1,
+                    gift_id: 'coin',
+                    qty: coins,
                     target_user_id: state.activeRoom.host_id,
                     room_id: state.activeRoom.id
                 }
@@ -2986,8 +3065,8 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
             state.user.coins = res.balance;
             updateAuthUI();
             if (res.live_message && res.live_message.id) state.shownGiftMsgIds.add(res.live_message.id);
-            showGiftBanner(state.user.display_name, res.gift);
-            spawnFloatingEmoji(res.gift.icon, res.gift.effect === 'mega' ? 10 : 5);
+            showCoinBanner(state.user.display_name, res.gift);
+            spawnFloatingCoin(6);
             toast(res.message, 'gold');
             pollLiveRoom(false);
         } catch (e) {
@@ -2996,43 +3075,11 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
         }
     }
 
-    async function toggleCamera() {
-        const video = $('stageCameraVideo');
-        const img = $('stageThumb');
-        if (state.cameraStream) {
-            stopCamera();
-            return;
-        }
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-            state.cameraStream = stream;
-            video.srcObject = stream;
-            video.style.display = 'block';
-            img.style.display = 'none';
-            $('btnToggleCamera').textContent = '📷 Matikan Kamera';
-            toast('Kamera live aktif!');
-        } catch (e) {
-            toast('Tidak dapat mengakses kamera perangkat: ' + e.message, 'error');
-        }
-    }
-
-    function stopCamera() {
-        if (state.cameraStream) {
-            state.cameraStream.getTracks().forEach((t) => t.stop());
-            state.cameraStream = null;
-        }
-        if ($('stageCameraVideo')) $('stageCameraVideo').style.display = 'none';
-        if ($('stageThumb')) $('stageThumb').style.display = 'block';
-        if ($('btnToggleCamera')) $('btnToggleCamera').textContent = '📷 Aktifkan Kamera';
-    }
-
-    // --- CREATORS / ARTISTS ---
+    // --- CREATORS / ARTIS ---
     async function loadCreators() {
         try {
             const q = ($('creatorSearchInput')?.value || '').trim();
-            const data = await api('creators', {
-                params: { category: state.creatorCategory, q }
-            });
+            const data = await api('creators', { params: { q } });
             state.creators = data.creators || [];
             renderCreatorsGrid();
         } catch (e) {
@@ -3058,11 +3105,10 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
                             ${c.verified ? '<span class="verified-badge">✓</span>' : ''}
                             ${c.is_live ? '<span class="badge-live" style="padding:2px 6px;font-size:10px;">LIVE</span>' : ''}
                         </div>
-                        <div style="font-size:12px;color:var(--text-secondary);">@${esc(c.username)} • ${esc(c.category)}</div>
-                        <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">📍 ${esc(c.location || 'Indonesia')}</div>
+                        <div style="font-size:12px;color:var(--text-secondary);">@${esc(c.username)}</div>
+                        <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${esc(c.location || 'Indonesia')}</div>
                     </div>
                 </div>
-                <p style="font-size:13px;color:var(--text-secondary);min-height:38px;">${esc(c.bio || 'Kreator aktif di LIVEGO.')}</p>
                 <div class="creator-stats">
                     <div>
                         <div class="stat-val">${formatNum(c.followers_count)}</div>
@@ -3070,7 +3116,7 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
                     </div>
                     <div>
                         <div class="stat-val" style="color:var(--accent-gold);">${formatNum(c.earned_coins)}</div>
-                        <div class="stat-lbl">Koin Sawer</div>
+                        <div class="stat-lbl">Coin</div>
                     </div>
                     <div>
                         <div class="stat-val">${c.is_live ? formatNum(c.live_viewers) : '—'}</div>
@@ -3078,12 +3124,12 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
                     </div>
                 </div>
                 <div class="creator-actions">
-                    ${c.is_live ? `<button class="btn btn-primary btn-sm watch-live-btn" data-room-id="${c.live_room_id}" style="flex:1;">📺 Tonton Live</button>` : ''}
+                    ${c.is_live ? `<button class="btn btn-primary btn-sm watch-live-btn" data-room-id="${c.live_room_id}" style="flex:1;">${SVG.video} Tonton</button>` : ''}
                     <button class="btn ${c.is_following ? 'btn-secondary' : 'btn-primary'} btn-sm follow-btn" data-uid="${c.id}" style="${c.is_live ? '' : 'flex:1;'}">
                         ${c.is_following ? 'Mengikuti' : '+ Ikuti'}
                     </button>
-                    <button class="btn btn-secondary btn-sm dm-btn" data-uid="${c.id}" title="Chat Pribadi">💬</button>
-                    <button class="btn btn-gold btn-sm gift-btn" data-uid="${c.id}" data-name="${esc(c.display_name)}" title="Kirim Gift">🎁</button>
+                    <button class="btn btn-secondary btn-sm dm-btn" data-uid="${c.id}" title="Chat Pribadi">${SVG.chat}</button>
+                    <button class="btn btn-gold btn-sm gift-btn" data-uid="${c.id}" data-name="${esc(c.display_name)}" title="Kirim Coin">${SVG.coin}</button>
                 </div>
             </div>
         `).join('');
@@ -3094,7 +3140,7 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
         grid.querySelectorAll('.watch-live-btn').forEach((btn) => {
             btn.addEventListener('click', () => {
                 switchView('live');
-                enterLiveRoom(Number(btn.dataset.roomId));
+                enterLiveRoom(Number(btn.dataset.roomId), false);
             });
         });
         grid.querySelectorAll('.follow-btn').forEach((btn) => {
@@ -3119,118 +3165,6 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
         }
     }
 
-    // --- STATUS & KOMENTAR PEMILIK AKUN ---
-    async function loadStatuses() {
-        try {
-            const data = await api('statuses_list');
-            state.statuses = data.statuses || [];
-            renderStatusesFeed();
-        } catch (e) {
-            toast('Gagal memuat status: ' + e.message, 'error');
-        }
-    }
-
-    function renderStatusesFeed() {
-        const feed = $('statusesFeed');
-        if (!state.statuses.length) {
-            feed.innerHTML = `<div class="empty-state">Belum ada status kreator. Buat status pertamamu di atas!</div>`;
-            return;
-        }
-        feed.innerHTML = state.statuses.map((st) => `
-            <article class="status-card" data-status-id="${st.id}">
-                <div class="status-header">
-                    <div style="display:flex;align-items:center;gap:11px;cursor:pointer;" class="open-profile-trigger" data-uid="${st.user.id}">
-                        ${renderAvatarHtml(st.user)}
-                        <div>
-                            <div style="font-weight:700;font-size:14.5px;">
-                                ${esc(st.user.display_name)}
-                                ${st.user.verified ? '<span class="verified-badge">✓</span>' : ''}
-                                ${st.user.role === 'creator' ? '<span class="tag-pill" style="margin-left:4px;font-size:10.5px;">Kreator</span>' : ''}
-                            </div>
-                            <div style="font-size:12px;color:var(--text-secondary);">@${esc(st.user.username)} • ${esc(st.created_at)}</div>
-                        </div>
-                    </div>
-                    <button class="btn btn-ghost btn-sm gift-status-btn" data-uid="${st.user.id}" data-name="${esc(st.user.display_name)}">🎁 Sawer</button>
-                </div>
-
-                <div class="status-tags">
-                    ${st.mood ? `<span class="tag-pill">${esc(st.mood)}</span>` : ''}
-                    <span class="tag-pill">#${esc(st.tag || 'Umum')}</span>
-                </div>
-
-                <div class="status-body">${esc(st.content)}</div>
-
-                <div class="status-actions">
-                    <button class="btn btn-secondary btn-sm like-status-btn" data-id="${st.id}" style="${st.liked_by_me ? 'color:var(--accent-live);' : ''}">
-                        ${st.liked_by_me ? '❤️' : '🤍'} <span>${st.likes_count} Suka</span>
-                    </button>
-                    <span style="font-size:12.5px;color:var(--text-secondary);">💬 ${st.comments.length} Komentar</span>
-                </div>
-
-                <div class="comments-box">
-                    ${st.comments.map((c) => `
-                        <div class="comment-item">
-                            ${renderAvatarHtml(c.user, 'avatar-sm')}
-                            <div style="min-width:0;flex:1;">
-                                <div style="font-size:12.5px;">
-                                    <strong style="cursor:pointer;" class="open-profile-trigger" data-uid="${c.user?.id || ''}">${esc(c.user?.display_name || 'Pengguna')}</strong>
-                                    ${c.user?.verified ? '<span class="verified-badge">✓</span>' : ''}
-                                    <span style="color:var(--text-muted);font-size:11px;margin-left:6px;">${esc(c.created_at)}</span>
-                                </div>
-                                <div style="font-size:13.5px;margin-top:2px;">${esc(c.content)}</div>
-                            </div>
-                        </div>
-                    `).join('')}
-
-                    <form class="comment-form" data-status-id="${st.id}">
-                        <input type="text" placeholder="Tulis komentar untuk status ${esc(st.user.display_name)}..." required>
-                        <button type="submit" class="btn btn-primary btn-sm">Komentar</button>
-                    </form>
-                </div>
-            </article>
-        `).join('');
-
-        feed.querySelectorAll('.open-profile-trigger').forEach((el) => {
-            el.addEventListener('click', () => {
-                if (el.dataset.uid) openPublicProfile(Number(el.dataset.uid));
-            });
-        });
-        feed.querySelectorAll('.gift-status-btn').forEach((btn) => {
-            btn.addEventListener('click', () => openGiftModal(Number(btn.dataset.uid), btn.dataset.name, 0));
-        });
-        feed.querySelectorAll('.like-status-btn').forEach((btn) => {
-            btn.addEventListener('click', async () => {
-                if (!requireLogin('Masuk untuk menyukai status.')) return;
-                try {
-                    await api('status_like', { method: 'POST', body: { status_id: Number(btn.dataset.id) } });
-                    loadStatuses();
-                } catch (e) {
-                    toast(e.message, 'error');
-                }
-            });
-        });
-        feed.querySelectorAll('.comment-form').forEach((form) => {
-            form.addEventListener('submit', async (ev) => {
-                ev.preventDefault();
-                if (!requireLogin('Masuk untuk menulis komentar pada status.')) return;
-                const input = form.querySelector('input');
-                const content = input.value.trim();
-                if (!content) return;
-                try {
-                    await api('status_comment_add', {
-                        method: 'POST',
-                        body: { status_id: Number(form.dataset.statusId), content }
-                    });
-                    input.value = '';
-                    toast('Komentar berhasil dikirim!');
-                    loadStatuses();
-                } catch (e) {
-                    toast(e.message, 'error');
-                }
-            });
-        });
-    }
-
     // --- DIRECT MESSAGES (CHAT ANTAR PROFIL) ---
     async function loadDmView() {
         if (!state.user) {
@@ -3246,9 +3180,7 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
             state.dmConversations = convRes.conversations || [];
             state.allUsersCache = (usersRes.users || []).filter((u) => u.id !== state.user.id);
             renderDmSidebar();
-            if (state.activeDmUserId) {
-                await loadDmThread(state.activeDmUserId);
-            }
+            if (state.activeDmUserId) await loadDmThread(state.activeDmUserId);
             startDmPolling();
         } catch (e) {
             toast('Gagal memuat pesan: ' + e.message, 'error');
@@ -3260,9 +3192,7 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
         const box = $('dmConversationsList');
 
         if (q) {
-            const matches = state.allUsersCache.filter((u) =>
-                (u.display_name + ' ' + u.username).toLowerCase().includes(q)
-            );
+            const matches = state.allUsersCache.filter((u) => (u.display_name + ' ' + u.username).toLowerCase().includes(q));
             if (!matches.length) {
                 box.innerHTML = `<div class="empty-state" style="padding:20px;">Akun tidak ditemukan.</div>`;
                 return;
@@ -3327,7 +3257,7 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
                         <div style="font-size:11.5px;color:var(--text-secondary);">@${esc(other.username)}</div>
                     </div>
                 </div>
-                <button class="btn btn-gold btn-sm" id="dmHeaderGiftBtn">🎁 Kirim Gift</button>
+                <button class="btn btn-gold btn-sm" id="dmHeaderGiftBtn">${SVG.coin} Kirim Coin</button>
             `;
             $('dmHeaderProfileBtn').addEventListener('click', () => openPublicProfile(other.id));
             $('dmHeaderGiftBtn').addEventListener('click', () => openGiftModal(other.id, other.display_name, 0));
@@ -3381,63 +3311,43 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
         switchView('messages');
     }
 
-    // --- GIFT MODAL ---
-    async function loadGiftsCatalog() {
-        if (state.gifts.length) return;
-        const data = await api('gift_catalog');
-        state.gifts = data.gifts || [];
-    }
-
-    async function openGiftModal(targetUserId, targetName, roomId = 0) {
-        if (!requireLogin('Masuk untuk mengirim Gift Coin, Binatang, atau Saweran.')) return;
-        await loadGiftsCatalog();
+    // --- COIN GIFT MODAL (HANYA COIN, Rp 100 / COIN) ---
+    function openGiftModal(targetUserId, targetName, roomId = 0) {
+        if (!requireLogin('Masuk untuk mengirim Coin.')) return;
         state.giftTargetUserId = targetUserId;
         state.giftTargetName = targetName;
         state.giftRoomId = roomId;
-        state.giftQty = 1;
-        state.selectedGiftId = state.gifts[0]?.id || null;
+        state.giftQty = 10;
 
-        $('giftTargetLabel').textContent = `Penerima: ${targetName}`;
+        $('giftTargetLabel').textContent = `Penerima: ${targetName} • Harga 1 Coin = Rp 100`;
         $('giftNoteInput').value = '';
-        document.querySelectorAll('.gift-qty-btn').forEach((b) => b.classList.toggle('active', b.dataset.qty === '1'));
         updateAuthUI();
-        renderGiftGrid();
+        renderCoinGiftModal();
         openModal('giftModal');
     }
 
-    function renderGiftGrid() {
+    function renderCoinGiftModal() {
         const grid = $('giftCatalogGrid');
-        const items = state.gifts.filter((g) => {
-            if (state.giftCategory === 'all') return true;
-            if (state.giftCategory === 'saweran') return g.category === 'saweran' || g.category === 'coin';
-            return g.category === state.giftCategory;
-        });
-
-        grid.innerHTML = items.map((g) => `
-            <div class="gift-item ${state.selectedGiftId === g.id ? 'selected' : ''}" data-gid="${g.id}">
-                <div class="gift-item-icon">${g.icon}</div>
-                <div class="gift-item-name">${esc(g.name)}</div>
-                <div class="gift-item-price">🪙 ${formatNum(g.price)}</div>
+        const options = [1, 5, 10, 25, 50, 100, 300, 500];
+        grid.innerHTML = options.map((amt) => `
+            <div class="gift-item ${state.giftQty === amt ? 'selected' : ''}" data-amt="${amt}">
+                <div class="gift-item-icon" style="color:var(--accent-gold);display:grid;place-items:center;">${SVG.coin.replace('svg-icon-sm', 'svg-icon-lg')}</div>
+                <div class="gift-item-name">${formatNum(amt)} Coin</div>
+                <div class="gift-item-price">${formatIdr(amt * COIN_PRICE_IDR)}</div>
             </div>
         `).join('');
 
         grid.querySelectorAll('.gift-item').forEach((el) => {
             el.addEventListener('click', () => {
-                state.selectedGiftId = el.dataset.gid;
-                renderGiftGrid();
+                state.giftQty = Number(el.dataset.amt);
+                renderCoinGiftModal();
             });
         });
 
-        const sel = state.gifts.find((g) => g.id === state.selectedGiftId);
-        if (sel) {
-            const total = sel.price * state.giftQty;
-            $('giftTotalCostLabel').textContent = `${sel.icon} ${sel.name} x${state.giftQty} = 🪙 ${formatNum(total)} Koin`;
-        } else {
-            $('giftTotalCostLabel').textContent = 'Pilih gift terlebih dahulu';
-        }
+        $('giftTotalCostLabel').textContent = `Total: ${formatNum(state.giftQty)} Coin (${formatIdr(state.giftQty * COIN_PRICE_IDR)})`;
     }
 
-    // --- DEPOSIT KOIN ---
+    // --- DEPOSIT COIN (50, 100, 300, 500 @ Rp 100/Coin) ---
     async function loadDepositView() {
         try {
             if (!state.depositPackages.length) {
@@ -3461,9 +3371,8 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
         const pkgGrid = $('depositPackagesGrid');
         pkgGrid.innerHTML = state.depositPackages.map((p) => `
             <div class="pkg-card ${state.selectedPackageId === p.id ? 'selected' : ''}" data-pid="${p.id}">
-                <span class="tag-pill" style="align-self:flex-start;">${esc(p.label)}</span>
-                <div class="pkg-coins">🪙 ${formatNum(p.coins)}</div>
-                <div class="pkg-bonus">${p.bonus > 0 ? `+ Bonus ${formatNum(p.bonus)} Koin` : 'Paket Dasar'}</div>
+                <span class="tag-pill" style="align-self:flex-start;">Rp 100 / Coin</span>
+                <div class="pkg-coins">${formatNum(p.coins)} Coin</div>
                 <div class="pkg-price">${formatIdr(p.price_idr)}</div>
             </div>
         `).join('');
@@ -3496,7 +3405,7 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
         const selPkg = state.depositPackages.find((p) => p.id === state.selectedPackageId);
         const selM = state.paymentMethods.find((m) => m.id === state.selectedMethodId);
         if (selPkg && selM) {
-            $('depositSummaryText').textContent = `${formatNum(selPkg.coins + selPkg.bonus)} Koin (${formatIdr(selPkg.price_idr)}) via ${selM.name}`;
+            $('depositSummaryText').textContent = `${formatNum(selPkg.coins)} Coin (${formatIdr(selPkg.price_idr)}) via ${selM.name}`;
         }
     }
 
@@ -3515,7 +3424,7 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
                         <div style="font-size:12px;color:var(--text-secondary);">${esc(t.invoice)} • ${esc(t.method)} • ${esc(t.created_at)}</div>
                     </div>
                     <div style="text-align:right;font-weight:700;color:${positive ? 'var(--accent-emerald)' : 'var(--accent-live)'};">
-                        ${positive ? '+' : ''}${formatNum(t.amount_coins)} 🪙
+                        ${positive ? '+' : ''}${formatNum(t.amount_coins)} Coin
                         ${t.amount_idr ? `<div style="font-size:11.5px;color:var(--text-muted);">${formatIdr(t.amount_idr)}</div>` : ''}
                     </div>
                 </div>
@@ -3523,7 +3432,7 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
         }).join('');
     }
 
-    // --- PROFILE VIEW & PUBLIC PROFILE MODAL ---
+    // --- PROFILE VIEW & UPLOAD FOTO PROFIL (HINGGA 1 GB) ---
     function renderProfileView() {
         const guestBox = $('profileGuestBox');
         const authBox = $('profileAuthContent');
@@ -3545,31 +3454,79 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
         $('myProfileAvatar').outerHTML = renderAvatarHtml(u, 'avatar-lg').replace('<div ', '<div id="myProfileAvatar" ');
         $('myProfileName').textContent = u.display_name;
         $('myProfileHandle').textContent = `@${u.username} • ${u.email || ''}`;
-        $('myProfileRoleBadge').textContent = u.role === 'creator' ? '🌟 Kreator / Artis' : '👤 Penonton';
-        $('myProfileCoinsBadge').textContent = `🪙 ${formatNum(u.coins || 0)} Koin`;
-        $('myProfileEarnedBadge').textContent = `💎 ${formatNum(u.earned_coins || 0)} Saweran`;
+        $('myProfileRoleBadge').textContent = u.role === 'creator' ? 'Kreator / Artis' : 'Penonton';
+        $('myProfileCoinsBadge').textContent = `${formatNum(u.coins || 0)} Coin`;
+        $('myProfileEarnedBadge').textContent = `Saweran: ${formatNum(u.earned_coins || 0)} Coin`;
 
         $('profDisplayName').value = u.display_name || '';
-        $('profBio').value = u.bio || '';
         $('profRole').value = u.role || 'viewer';
-        $('profCategory').value = u.category || 'Hiburan';
         $('profLocation').value = u.location || 'Indonesia';
-        $('apiEndpointInput').value = state.apiUrl;
 
         $('myStatFollowers').textContent = formatNum(u.followers_count || 0);
         $('myStatFollowing').textContent = formatNum(u.following_count || 0);
         $('myStatCoins').textContent = formatNum(u.coins || 0);
     }
 
+    async function handleProfilePhotoUpload(file) {
+        if (!file) return;
+        if (!requireLogin('Masuk untuk mengunggah foto profil.')) return;
+        if (!file.type.startsWith('image/')) {
+            toast('File harus berupa gambar (JPG, PNG, WEBP, GIF).', 'error');
+            return;
+        }
+        if (file.size > MAX_PHOTO_BYTES) {
+            toast('Ukuran foto melebihi batas maksimal 1 GB.', 'error');
+            return;
+        }
+
+        const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+        $('photoUploadStatus').textContent = `Mengunggah ${file.name} (${sizeMb} MB)...`;
+
+        if (!state.useLocalFallback) {
+            try {
+                const fd = new FormData();
+                fd.append('photo', file);
+                const res = await api('profile_photo_upload', { method: 'POST', formData: fd });
+                state.user = res.user;
+                updateAuthUI();
+                $('photoUploadStatus').textContent = `Foto profil tersimpan (${sizeMb} MB).`;
+                toast(res.message);
+                return;
+            } catch (err) {
+                toast('Gagal upload ke server: ' + err.message, 'error');
+                $('photoUploadStatus').textContent = 'Gagal mengunggah foto.';
+                return;
+            }
+        }
+
+        // Local preview mode: buat thumbnail terkompresi agar muat di localStorage
+        const reader = new FileReader();
+        reader.onload = async () => {
+            const img = new Image();
+            img.onload = async () => {
+                const canvas = document.createElement('canvas');
+                const maxDim = 320;
+                const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+                canvas.width = Math.round(img.width * scale);
+                canvas.height = Math.round(img.height * scale);
+                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                const res = await api('profile_photo_local', { method: 'POST', body: { avatar_url: dataUrl } });
+                state.user = res.user;
+                updateAuthUI();
+                $('photoUploadStatus').textContent = `Foto profil diterapkan (${sizeMb} MB).`;
+                toast(res.message);
+            };
+            img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
     async function openPublicProfile(userId) {
         try {
-            const [pData, sData] = await Promise.all([
-                api('profile_get', { params: { user_id: userId } }),
-                api('statuses_list', { params: { user_id: userId } })
-            ]);
+            const pData = await api('profile_get', { params: { user_id: userId } });
             const p = pData.profile;
             const liveRoom = pData.live_room;
-            const statuses = sData.statuses || [];
             const isMe = state.user && state.user.id === p.id;
 
             $('publicProfileBody').innerHTML = `
@@ -3581,55 +3538,39 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
                             ${p.verified ? '<span class="verified-badge">✓</span>' : ''}
                             ${liveRoom ? '<span class="badge-live">SEDANG LIVE</span>' : ''}
                         </div>
-                        <div style="font-size:13px;color:var(--text-secondary);">@${esc(p.username)} • ${esc(p.category)} • 📍 ${esc(p.location)}</div>
-                        <p style="margin-top:8px;font-size:13.5px;">${esc(p.bio || 'Belum ada bio.')}</p>
+                        <div style="font-size:13px;color:var(--text-secondary);">@${esc(p.username)} • ${esc(p.location || 'Indonesia')}</div>
                     </div>
                 </div>
                 <div class="creator-stats" style="margin-bottom:16px;">
                     <div><div class="stat-val">${formatNum(p.followers_count)}</div><div class="stat-lbl">Pengikut</div></div>
                     <div><div class="stat-val">${formatNum(p.following_count)}</div><div class="stat-lbl">Mengikuti</div></div>
-                    <div><div class="stat-val" style="color:var(--accent-gold);">${formatNum(p.earned_coins)}</div><div class="stat-lbl">Total Saweran</div></div>
+                    <div><div class="stat-val" style="color:var(--accent-gold);">${formatNum(p.earned_coins)}</div><div class="stat-lbl">Total Coin</div></div>
                 </div>
                 ${!isMe ? `
-                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;">
-                        ${liveRoom ? `<button class="btn btn-primary btn-sm" id="pubWatchLiveBtn">📺 Tonton Live</button>` : ''}
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        ${liveRoom ? `<button class="btn btn-primary btn-sm" id="pubWatchLiveBtn">${SVG.video} Tonton Live</button>` : ''}
                         <button class="btn ${p.is_following ? 'btn-secondary' : 'btn-primary'} btn-sm" id="pubFollowBtn">${p.is_following ? 'Mengikuti' : '+ Ikuti'}</button>
-                        <button class="btn btn-secondary btn-sm" id="pubDmBtn">💬 Chat Pribadi</button>
-                        <button class="btn btn-gold btn-sm" id="pubGiftBtn">🎁 Kirim Gift</button>
+                        <button class="btn btn-secondary btn-sm" id="pubDmBtn">${SVG.chat} Chat Pribadi</button>
+                        <button class="btn btn-gold btn-sm" id="pubGiftBtn">${SVG.coin} Kirim Coin</button>
                     </div>
                 ` : ''}
-                <h4 style="margin-bottom:10px;font-size:14px;">Status Terbaru (${statuses.length})</h4>
-                <div style="display:flex;flex-direction:column;gap:10px;">
-                    ${statuses.length ? statuses.slice(0, 4).map((st) => `
-                        <div style="background:var(--bg-elevated);padding:12px;border-radius:var(--radius-md);">
-                            <div style="font-size:12px;color:var(--text-secondary);margin-bottom:4px;">${esc(st.mood || '')} • ${esc(st.created_at)}</div>
-                            <div style="font-size:13.5px;">${esc(st.content)}</div>
-                            <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">❤️ ${st.likes_count} Suka • 💬 ${st.comments.length} Komentar</div>
-                        </div>
-                    `).join('') : '<div style="color:var(--text-muted);font-size:13px;">Belum ada status.</div>'}
-                </div>
             `;
 
             if ($('pubWatchLiveBtn') && liveRoom) {
                 $('pubWatchLiveBtn').addEventListener('click', () => {
                     closeModal('publicProfileModal');
                     switchView('live');
-                    enterLiveRoom(liveRoom.id);
+                    enterLiveRoom(liveRoom.id, false);
                 });
             }
-            if ($('pubFollowBtn')) {
-                $('pubFollowBtn').addEventListener('click', () => toggleFollow(p.id, () => openPublicProfile(p.id)));
-            }
-            if ($('pubDmBtn')) {
-                $('pubDmBtn').addEventListener('click', () => startDmWith(p.id));
-            }
+            if ($('pubFollowBtn')) $('pubFollowBtn').addEventListener('click', () => toggleFollow(p.id, () => openPublicProfile(p.id)));
+            if ($('pubDmBtn')) $('pubDmBtn').addEventListener('click', () => startDmWith(p.id));
             if ($('pubGiftBtn')) {
                 $('pubGiftBtn').addEventListener('click', () => {
                     closeModal('publicProfileModal');
                     openGiftModal(p.id, p.display_name, liveRoom ? liveRoom.id : 0);
                 });
             }
-
             openModal('publicProfileModal');
         } catch (e) {
             toast('Gagal memuat profil: ' + e.message, 'error');
@@ -3638,7 +3579,6 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
 
     // --- Event Bindings ---
     function bindEvents() {
-        // Navigation
         document.querySelectorAll('.sidebar .nav-item, .mobile-nav button').forEach((btn) => {
             btn.addEventListener('click', () => switchView(btn.dataset.view));
         });
@@ -3652,7 +3592,6 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
             else openModal('authModal');
         });
         $('btnProfileLoginPrompt').addEventListener('click', () => openModal('authModal'));
-        $('btnServerConfig').addEventListener('click', () => switchView('profile'));
 
         // Global search
         $('globalSearchInput').addEventListener('input', () => {
@@ -3692,16 +3631,13 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
             $('loginPassword').value = 'livego123';
         });
 
-        // Login submit
+        // Login
         $('loginForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             try {
                 const res = await api('login', {
                     method: 'POST',
-                    body: {
-                        identifier: $('loginIdentifier').value.trim(),
-                        password: $('loginPassword').value
-                    }
+                    body: { identifier: $('loginIdentifier').value.trim(), password: $('loginPassword').value }
                 });
                 setAuth(res.token, res.user);
                 closeModal('authModal');
@@ -3713,7 +3649,7 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
             }
         });
 
-        // Register submit
+        // Register
         $('registerForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             try {
@@ -3724,8 +3660,7 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
                         username: $('regUsername').value.trim(),
                         email: $('regEmail').value.trim(),
                         password: $('regPassword').value,
-                        role: $('regRole').value,
-                        category: $('regCategory').value
+                        role: $('regRole').value
                     }
                 });
                 setAuth(res.token, res.user);
@@ -3743,55 +3678,14 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
             toast('Berhasil keluar dari akun.');
         });
 
-        // Category chips
-        $('liveCategoryChips').querySelectorAll('.chip').forEach((chip) => {
-            chip.addEventListener('click', () => {
-                $('liveCategoryChips').querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
-                chip.classList.add('active');
-                state.liveCategory = chip.dataset.cat;
-                loadLiveRooms();
-            });
-        });
-        $('creatorCategoryChips').querySelectorAll('.chip').forEach((chip) => {
-            chip.addEventListener('click', () => {
-                $('creatorCategoryChips').querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
-                chip.classList.add('active');
-                state.creatorCategory = chip.dataset.cat;
-                loadCreators();
-            });
-        });
-
-        // Start Live
-        const openStartLive = () => {
-            if (!requireLogin('Masuk akun terlebih dahulu untuk memulai siaran LIVE.')) return;
-            openModal('startLiveModal');
-        };
-        $('btnOpenStartLive').addEventListener('click', openStartLive);
-        $('btnStartLiveHero').addEventListener('click', openStartLive);
-
-        $('startLiveForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            try {
-                const res = await api('live_start', {
-                    method: 'POST',
-                    body: {
-                        title: $('startLiveTitle').value.trim(),
-                        category: $('startLiveCategory').value,
-                        thumbnail: $('startLiveThumb').value
-                    }
-                });
-                closeModal('startLiveModal');
-                toast(res.message);
-                switchView('live');
-                enterLiveRoom(res.room.id);
-            } catch (err) {
-                toast(err.message, 'error');
-            }
-        });
+        // Instant Start Live (1-klik langsung aktif kamera tanpa pilihan apapun)
+        $('btnOpenStartLive').addEventListener('click', startInstantLive);
+        $('btnStartLiveHero').addEventListener('click', startInstantLive);
 
         // Live Room controls
         $('btnBackToLiveList').addEventListener('click', leaveLiveRoom);
-        $('btnToggleCamera').addEventListener('click', toggleCamera);
+        $('btnFlipCamera').addEventListener('click', flipCamera);
+        $('btnBeautyFilter').addEventListener('click', cycleBeautyFilter);
         $('btnEndMyLive').addEventListener('click', async () => {
             if (!state.activeRoom) return;
             try {
@@ -3809,14 +3703,12 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
         $('stageFollowBtn').addEventListener('click', () => {
             if (state.activeRoom?.host) toggleFollow(state.activeRoom.host.id, () => pollLiveRoom(false));
         });
-        $('btnSendHeart').addEventListener('click', () => spawnFloatingEmoji('❤️', 5));
+        $('btnSendHeart').addEventListener('click', () => spawnFloatingHeart(5));
         $('btnDmHost').addEventListener('click', () => {
             if (state.activeRoom?.host) startDmWith(state.activeRoom.host.id);
         });
         $('btnOpenGiftDrawer').addEventListener('click', () => {
-            if (state.activeRoom?.host) {
-                openGiftModal(state.activeRoom.host.id, state.activeRoom.host.display_name, state.activeRoom.id);
-            }
+            if (state.activeRoom?.host) openGiftModal(state.activeRoom.host.id, state.activeRoom.host.display_name, state.activeRoom.id);
         });
 
         // Live Chat Send
@@ -3827,10 +3719,7 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
             const content = input.value.trim();
             if (!content || !state.activeRoomId) return;
             try {
-                await api('live_chat_send', {
-                    method: 'POST',
-                    body: { room_id: state.activeRoomId, content }
-                });
+                await api('live_chat_send', { method: 'POST', body: { room_id: state.activeRoomId, content } });
                 input.value = '';
                 pollLiveRoom(false);
             } catch (err) {
@@ -3838,34 +3727,18 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
             }
         });
 
-        // Gift Modal filters & send
-        $('giftCategoryChips').querySelectorAll('.chip').forEach((chip) => {
-            chip.addEventListener('click', () => {
-                $('giftCategoryChips').querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
-                chip.classList.add('active');
-                state.giftCategory = chip.dataset.gcat;
-                renderGiftGrid();
-            });
-        });
-        document.querySelectorAll('.gift-qty-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.gift-qty-btn').forEach((b) => b.classList.remove('active'));
-                btn.classList.add('active');
-                state.giftQty = Number(btn.dataset.qty);
-                renderGiftGrid();
-            });
-        });
+        // Coin Gift Modal send
         $('btnGiftGoDeposit').addEventListener('click', () => {
             closeModal('giftModal');
             switchView('deposit');
         });
         $('btnSendGiftConfirm').addEventListener('click', async () => {
-            if (!state.selectedGiftId || !state.giftTargetUserId) return;
+            if (!state.giftTargetUserId) return;
             try {
                 const res = await api('gift_send', {
                     method: 'POST',
                     body: {
-                        gift_id: state.selectedGiftId,
+                        gift_id: 'coin',
                         qty: state.giftQty,
                         target_user_id: state.giftTargetUserId,
                         room_id: state.giftRoomId,
@@ -3878,8 +3751,8 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
                 toast(res.message, 'gold');
                 if (state.giftRoomId && state.giftRoomId === state.activeRoomId) {
                     if (res.live_message && res.live_message.id) state.shownGiftMsgIds.add(res.live_message.id);
-                    showGiftBanner(state.user.display_name, res.gift);
-                    spawnFloatingEmoji(res.gift.icon, res.gift.effect === 'mega' ? 12 : 6);
+                    showCoinBanner(state.user.display_name, res.gift);
+                    spawnFloatingCoin(8);
                     pollLiveRoom(false);
                 }
             } catch (err) {
@@ -3888,28 +3761,6 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
                     closeModal('giftModal');
                     switchView('deposit');
                 }
-            }
-        });
-
-        // Post Status
-        $('btnPostStatus').addEventListener('click', async () => {
-            if (!requireLogin('Masuk untuk mempublikasikan status baru.')) return;
-            const content = $('statusContentInput').value.trim();
-            if (!content) return toast('Tulis isi status terlebih dahulu.', 'error');
-            try {
-                const res = await api('status_create', {
-                    method: 'POST',
-                    body: {
-                        content,
-                        mood: $('statusMoodInput').value,
-                        tag: $('statusTagInput').value
-                    }
-                });
-                $('statusContentInput').value = '';
-                toast(res.message);
-                loadStatuses();
-            } catch (err) {
-                toast(err.message, 'error');
             }
         });
 
@@ -3922,10 +3773,7 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
             const content = input.value.trim();
             if (!content || !state.activeDmUserId) return;
             try {
-                await api('dm_send', {
-                    method: 'POST',
-                    body: { to_user_id: state.activeDmUserId, content }
-                });
+                await api('dm_send', { method: 'POST', body: { to_user_id: state.activeDmUserId, content } });
                 input.value = '';
                 await loadDmThread(state.activeDmUserId);
                 loadDmView();
@@ -3936,14 +3784,11 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
 
         // Deposit Confirm
         $('btnConfirmDeposit').addEventListener('click', async () => {
-            if (!requireLogin('Masuk akun terlebih dahulu untuk melakukan deposit koin.')) return;
+            if (!requireLogin('Masuk akun terlebih dahulu untuk melakukan deposit Coin.')) return;
             try {
                 const res = await api('deposit_create', {
                     method: 'POST',
-                    body: {
-                        package_id: state.selectedPackageId,
-                        payment_method: state.selectedMethodId
-                    }
+                    body: { package_id: state.selectedPackageId, payment_method: state.selectedMethodId }
                 });
                 state.user.coins = res.balance;
                 updateAuthUI();
@@ -3954,7 +3799,7 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
             }
         });
 
-        // Profile Edit
+        // Profile Edit & Upload Photo (up to 1 GB)
         $('profileEditForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             try {
@@ -3962,9 +3807,7 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
                     method: 'POST',
                     body: {
                         display_name: $('profDisplayName').value.trim(),
-                        bio: $('profBio').value.trim(),
                         role: $('profRole').value,
-                        category: $('profCategory').value,
                         location: $('profLocation').value.trim()
                     }
                 });
@@ -3976,30 +3819,16 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
             }
         });
 
-        // API Endpoint Settings
-        $('btnSaveApiEndpoint').addEventListener('click', async () => {
-            const val = $('apiEndpointInput').value.trim() || './api.php';
-            state.apiUrl = val;
-            localStorage.setItem(STORAGE_API_KEY, val);
-            await checkServerAndSession();
-            loadLiveRooms();
-            toast('Endpoint API disimpan & diperiksa.');
-        });
-        $('btnResetApiEndpoint').addEventListener('click', async () => {
-            const def = (window.LIVEGO_CONFIG && window.LIVEGO_CONFIG.DEFAULT_API_URL) || './api.php';
-            state.apiUrl = def;
-            localStorage.removeItem(STORAGE_API_KEY);
-            $('apiEndpointInput').value = def;
-            await checkServerAndSession();
-            loadLiveRooms();
+        $('profPhotoInput').addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (file) handleProfilePhotoUpload(file);
         });
     }
 
-    // --- Boot ---
     async function init() {
         bindEvents();
         await checkServerAndSession();
-        await Promise.all([loadLiveRooms(), loadGiftsCatalog()]);
+        await loadLiveRooms();
     }
 
     document.addEventListener('DOMContentLoaded', init);

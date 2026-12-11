@@ -1,0 +1,15 @@
+# Konfigurasi PHP untuk mendukung upload foto profil hingga 1 GB
+<IfModule mod_php.c>
+    php_value upload_max_filesize 1024M
+    php_value post_max_size 1050M
+    php_value memory_limit 1280M
+    php_value max_execution_time 300
+    php_value max_input_time 300
+</IfModule>
+<IfModule mod_php8.c>
+    php_value upload_max_filesize 1024M
+    php_value post_max_size 1050M
+    php_value memory_limit 1280M
+    php_value max_execution_time 300
+    php_value max_input_time 300
+</IfModule>

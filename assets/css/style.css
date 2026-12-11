@@ -621,12 +621,36 @@ img {
     vertical-align: middle;
 }
 
-/* --- Live Room Theater --- */
+/* Vector SVG Graphic Icons */
+.svg-icon {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.svg-icon-sm {
+    width: 15px;
+    height: 15px;
+}
+
+.svg-icon-lg {
+    width: 22px;
+    height: 22px;
+}
+
+/* --- Live Room Theater (Reels 9:16) --- */
 .live-theater {
     display: grid;
-    grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
-    gap: 18px;
-    align-items: stretch;
+    grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
 }
 
 .stage-panel {
@@ -640,7 +664,8 @@ img {
 
 .stage-video-wrap {
     position: relative;
-    aspect-ratio: 16 / 9;
+    width: 100%;
+    aspect-ratio: 9 / 16;
     background: #080A0E;
     overflow: hidden;
 }
@@ -650,35 +675,108 @@ img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: filter 0.25s ease, transform 0.25s ease;
+}
+
+.stage-video-wrap video.mirror {
+    transform: scaleX(-1);
+}
+
+/* Beauty Filters for Live Camera */
+.stage-video-wrap video.beauty-soft {
+    filter: brightness(1.12) contrast(1.04) saturate(1.10);
+}
+
+.stage-video-wrap video.beauty-glow {
+    filter: brightness(1.20) contrast(1.06) saturate(1.16);
+}
+
+.stage-video-wrap video.beauty-hd {
+    filter: brightness(1.10) contrast(1.14) saturate(1.12);
+}
+
+.beauty-sheen {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    background: radial-gradient(circle at 50% 35%, rgba(255, 240, 232, 0.14), rgba(255, 255, 255, 0) 68%);
+}
+
+.beauty-sheen.active {
+    opacity: 1;
 }
 
 .stage-top-bar {
     position: absolute;
-    top: 14px;
-    left: 14px;
-    right: 14px;
+    top: 12px;
+    left: 12px;
+    right: 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     z-index: 4;
 }
 
 .host-pill {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     background: rgba(11, 13, 17, 0.78);
     backdrop-filter: blur(10px);
-    padding: 6px 12px 6px 6px;
+    padding: 5px 10px 5px 5px;
     border-radius: var(--radius-pill);
     border: 1px solid rgba(255, 255, 255, 0.12);
+    max-width: 64%;
+}
+
+/* Bottom Controls Inside 9:16 Camera Column */
+.camera-bottom-controls {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 14px;
+    z-index: 7;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.cam-ctrl-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    background: rgba(11, 13, 17, 0.78);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+    transition: background 0.18s, transform 0.15s, border-color 0.18s;
+}
+
+.cam-ctrl-btn:hover {
+    background: rgba(25, 31, 43, 0.92);
+    transform: translateY(-1px);
+}
+
+.cam-ctrl-btn.active {
+    background: rgba(255, 51, 88, 0.88);
+    border-color: rgba(255, 255, 255, 0.3);
 }
 
 .gift-banner-overlay {
     position: absolute;
-    left: 16px;
-    bottom: 72px;
+    left: 12px;
+    right: 12px;
+    bottom: 66px;
     z-index: 6;
     display: flex;
     flex-direction: column;
@@ -692,10 +790,11 @@ img {
     gap: 10px;
     background: rgba(17, 21, 30, 0.92);
     border: 1px solid rgba(255, 184, 0, 0.45);
-    padding: 8px 16px;
+    padding: 8px 14px;
     border-radius: var(--radius-pill);
     box-shadow: var(--shadow-md);
     animation: slideGift 0.35s ease;
+    align-self: flex-start;
 }
 
 @keyframes slideGift {
@@ -704,8 +803,14 @@ img {
 }
 
 .gift-banner-icon {
-    font-size: 28px;
-    line-height: 1;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent-gold-soft);
+    color: var(--accent-gold);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
 }
 
 .floating-fx-layer {
@@ -718,23 +823,23 @@ img {
 
 .floating-emoji {
     position: absolute;
-    bottom: 16px;
-    font-size: 30px;
+    bottom: 64px;
+    font-size: 26px;
     animation: floatUp 2.6s ease-out forwards;
 }
 
 @keyframes floatUp {
     0% { transform: translateY(0) scale(0.7); opacity: 0; }
     15% { opacity: 1; transform: translateY(-30px) scale(1.1); }
-    100% { transform: translateY(-280px) scale(1.25); opacity: 0; }
+    100% { transform: translateY(-320px) scale(1.2); opacity: 0; }
 }
 
 .stage-footer {
-    padding: 16px 18px;
+    padding: 14px 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    gap: 10px;
     flex-wrap: wrap;
     border-top: 1px solid var(--border-subtle);
 }
@@ -742,8 +847,8 @@ img {
 .quick-gift-bar {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 12px 18px;
+    gap: 7px;
+    padding: 12px 16px;
     background: rgba(255, 255, 255, 0.02);
     border-top: 1px solid var(--border-subtle);
     flex-wrap: wrap;
@@ -752,7 +857,7 @@ img {
 .quick-gift-btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     padding: 6px 11px;
     border-radius: var(--radius-pill);
     background: var(--bg-elevated);
@@ -773,6 +878,18 @@ img {
     font-size: 11.5px;
 }
 
+/* Upload Photo Box */
+.photo-upload-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+    background: var(--bg-elevated);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    flex-wrap: wrap;
+}
+
 /* Live Chat Panel */
 .chat-panel {
     background: var(--bg-surface);
@@ -780,7 +897,7 @@ img {
     border-radius: var(--radius-lg);
     display: flex;
     flex-direction: column;
-    height: 580px;
+    height: 700px;
     overflow: hidden;
 }
 
