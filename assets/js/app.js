@@ -11,6 +11,7 @@
     const state = {
         apiUrl: localStorage.getItem(STORAGE_API_KEY) || (window.LIVEGO_CONFIG && window.LIVEGO_CONFIG.DEFAULT_API_URL) || './api.php',
         token: localStorage.getItem(STORAGE_TOKEN_KEY) || '',
+        useLocalFallback: false,
         user: null,
         activeView: 'live',
         liveCategory: 'Semua',
@@ -69,12 +70,18 @@
         return ((parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')).toUpperCase();
     }
 
+    function fallbackThumb(src) {
+        const map = window.LIVEGO_THUMB_FALLBACKS || {};
+        return map[src] || map['assets/img/live_music.jpg'] || '';
+    }
+
     function renderAvatarHtml(u, sizeClass = '') {
         if (!u) return `<div class="avatar ${sizeClass}" style="background:#FF3358;">LG</div>`;
+        const init = esc(initials(u.display_name || u.username));
         if (u.avatar_url) {
-            return `<div class="avatar ${sizeClass}" style="background:${esc(u.avatar_color || '#FF3358')};"><img src="${esc(u.avatar_url)}" alt="${esc(u.display_name)}"></div>`;
+            return `<div class="avatar ${sizeClass}" style="background:${esc(u.avatar_color || '#FF3358')};"><img src="${esc(u.avatar_url)}" alt="${esc(u.display_name)}" onerror="this.remove()"><span>${init}</span></div>`;
         }
-        return `<div class="avatar ${sizeClass}" style="background:${esc(u.avatar_color || '#FF3358')};">${esc(initials(u.display_name || u.username))}</div>`;
+        return `<div class="avatar ${sizeClass}" style="background:${esc(u.avatar_color || '#FF3358')};">${init}</div>`;
     }
 
     function toast(msg, type = 'success') {
@@ -102,6 +109,13 @@
 
     // --- API Client ---
     async function api(action, options = {}) {
+        if (state.useLocalFallback && window.LIVEGO_LOCAL_ENGINE) {
+            return window.LIVEGO_LOCAL_ENGINE.handle(action, {
+                params: options.params || {},
+                body: options.body || {},
+                token: state.token
+            });
+        }
         const method = options.method || 'GET';
         const params = new URLSearchParams({ action, ...(options.params || {}) });
         const sep = state.apiUrl.includes('?') ? '&' : '?';
@@ -119,7 +133,13 @@
         }
 
         const resp = await fetch(url, { method, headers, body });
-        const data = await resp.json().catch(() => ({ ok: false, error: 'Respon server tidak valid.' }));
+        const text = await resp.text();
+        let data;
+        try {
+            data = JSON.parse(text);
+        } catch (_) {
+            throw new Error('Server tidak mengembalikan JSON valid (pastikan dijalankan di PHP server).');
+        }
         if (!resp.ok || data.ok === false) {
             const err = new Error(data.error || `HTTP ${resp.status}`);
             err.status = resp.status;
@@ -173,16 +193,26 @@
     async function checkServerAndSession() {
         $('serverUrlLabel').textContent = state.apiUrl;
         if ($('apiEndpointInput')) $('apiEndpointInput').value = state.apiUrl;
+        state.useLocalFallback = false;
         try {
             const ping = await api('ping');
             $('serverDot').className = 'dot dot-online';
             $('serverStatusText').textContent = `Online • ${ping.users_count} Akun`;
             $('navLiveCount').textContent = ping.live_rooms_count || 0;
         } catch (e) {
-            $('serverDot').className = 'dot dot-offline';
-            $('serverStatusText').textContent = 'Server Offline';
-            toast('Tidak dapat terhubung ke api.php. Cek pengaturan URL API di menu Profil.', 'error');
-            return;
+            if (window.LIVEGO_LOCAL_ENGINE) {
+                state.useLocalFallback = true;
+                const ping = await api('ping');
+                $('serverDot').className = 'dot dot-online';
+                $('serverStatusText').textContent = `Mode Preview • ${ping.users_count} Akun`;
+                $('serverUrlLabel').textContent = 'Lokal (Atur api.php di Profil)';
+                $('navLiveCount').textContent = ping.live_rooms_count || 0;
+            } else {
+                $('serverDot').className = 'dot dot-offline';
+                $('serverStatusText').textContent = 'Server Offline';
+                toast('Tidak dapat terhubung ke api.php. Cek pengaturan URL API di menu Profil.', 'error');
+                return;
+            }
         }
 
         try {
@@ -262,10 +292,13 @@
             return;
         }
 
-        grid.innerHTML = filtered.map((r) => `
+        grid.innerHTML = filtered.map((r) => {
+            const thumb = r.thumbnail || 'assets/img/live_music.jpg';
+            const fb = fallbackThumb(thumb);
+            return `
             <article class="live-card" data-room-id="${r.id}">
                 <div class="live-thumb">
-                    <img src="${esc(r.thumbnail || 'assets/img/live_music.jpg')}" alt="${esc(r.title)}">
+                    <img src="${esc(thumb)}" alt="${esc(r.title)}" onerror="this.onerror=null;this.src='${fb}';">
                     <div class="live-thumb-overlay">
                         <div class="live-badges">
                             <span class="badge-live">LIVE</span>
@@ -289,7 +322,8 @@
                     </div>
                 </div>
             </article>
-        `).join('');
+        `;
+        }).join('');
 
         grid.querySelectorAll('.live-card').forEach((card) => {
             card.addEventListener('click', () => enterLiveRoom(Number(card.dataset.roomId)));
@@ -342,7 +376,10 @@
             const room = data.room;
             state.activeRoom = room;
 
-            $('stageThumb').src = room.thumbnail || 'assets/img/live_music.jpg';
+            const thumbUrl = room.thumbnail || 'assets/img/live_music.jpg';
+            const stageImg = $('stageThumb');
+            stageImg.onerror = () => { stageImg.onerror = null; stageImg.src = fallbackThumb(thumbUrl); };
+            stageImg.src = thumbUrl;
             $('stageTitle').textContent = room.title;
             $('stageCategory').textContent = `Kategori: ${room.category} • Dimulai ${room.started_at}`;
             $('stageViewers').textContent = `👁 ${formatNum(room.viewers)}`;

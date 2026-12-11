@@ -9,7 +9,1492 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+:root {
+    --bg-canvas: #0B0D11;
+    --bg-surface: #131720;
+    --bg-elevated: #1A202C;
+    --bg-hover: #222938;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+
+    --text-primary: #F4F6FA;
+    --text-secondary: #9CA6B8;
+    --text-muted: #697489;
+
+    --accent-live: #FF3358;
+    --accent-live-hover: #E62246;
+    --accent-gold: #FFB800;
+    --accent-gold-soft: rgba(255, 184, 0, 0.14);
+    --accent-emerald: #10B981;
+    --accent-emerald-soft: rgba(16, 185, 129, 0.14);
+    --accent-sky: #38BDF8;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --radius-pill: 999px;
+
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
+    --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.6);
+
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    height: 100%;
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+}
+
+button, input, textarea, select {
+    font-family: inherit;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    background: none;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.24);
+}
+
+/* --- App Layout --- */
+.app-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Topbar */
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: 64px;
+    background: rgba(11, 13, 17, 0.88);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    gap: 16px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--accent-live);
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 16px;
+    color: #fff;
+    letter-spacing: -0.02em;
+    box-shadow: 0 4px 14px rgba(255, 51, 88, 0.35);
+}
+
+.brand-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: -0.03em;
+}
+
+.brand-tag {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    background: rgba(255, 51, 88, 0.16);
+    color: #FF6B85;
+    padding: 2px 7px;
+    border-radius: var(--radius-pill);
+}
+
+.topbar-search {
+    flex: 1;
+    max-width: 420px;
+    position: relative;
+}
+
+.topbar-search input {
+    width: 100%;
+    height: 40px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    padding: 0 16px 0 40px;
+    font-size: 13.5px;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.topbar-search input:focus {
+    outline: none;
+    border-color: var(--border-strong);
+    background: var(--bg-elevated);
+}
+
+.topbar-search .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 14px;
+    pointer-events: none;
+}
+
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.coin-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-gold-soft);
+    color: var(--accent-gold);
+    font-weight: 700;
+    font-size: 13px;
+    transition: transform 0.15s, background 0.2s;
+}
+
+.coin-pill:hover {
+    background: rgba(255, 184, 0, 0.22);
+    transform: translateY(-1px);
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 16px;
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    font-size: 13px;
+    transition: background 0.18s, transform 0.15s, opacity 0.18s;
+    white-space: nowrap;
+}
+
+.btn:active {
+    transform: scale(0.98);
+}
+
+.btn-primary {
+    background: var(--accent-live);
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background: var(--accent-live-hover);
+}
+
+.btn-gold {
+    background: var(--accent-gold);
+    color: #111318;
+}
+
+.btn-gold:hover {
+    background: #F5B000;
+}
+
+.btn-secondary {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border: 1px solid var(--border-subtle);
+}
+
+.btn-secondary:hover {
+    background: var(--bg-hover);
+}
+
+.btn-ghost {
+    background: transparent;
+    color: var(--text-secondary);
+}
+
+.btn-ghost:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-primary);
+}
+
+.btn-sm {
+    height: 32px;
+    padding: 0 12px;
+    font-size: 12px;
+}
+
+.btn-block {
+    width: 100%;
+}
+
+/* Main Workspace */
+.workspace {
+    display: flex;
+    flex: 1;
+    max-width: 1480px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+/* Sidebar Nav */
+.sidebar {
+    width: 232px;
+    flex-shrink: 0;
+    padding: 18px 14px;
+    border-right: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: sticky;
+    top: 64px;
+    height: calc(100vh - 64px);
+    overflow-y: auto;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 14px;
+    transition: background 0.18s, color 0.18s;
+    text-align: left;
+    width: 100%;
+    position: relative;
+}
+
+.nav-item:hover {
+    background: var(--bg-surface);
+    color: var(--text-primary);
+}
+
+.nav-item.active {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+}
+
+.nav-item.active .nav-icon {
+    color: var(--accent-live);
+}
+
+.nav-icon {
+    font-size: 18px;
+    width: 22px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.nav-badge {
+    margin-left: auto;
+    background: var(--accent-live);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: var(--radius-pill);
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.server-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    cursor: pointer;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.dot-online {
+    background: var(--accent-emerald);
+}
+
+.dot-offline {
+    background: var(--accent-live);
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 24px 28px 48px;
+}
+
+.view-section {
+    display: none;
+    animation: fadeIn 0.2s ease;
+}
+
+.view-section.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.section-header h1 {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+}
+
+.section-subtitle {
+    color: var(--text-secondary);
+    font-size: 13.5px;
+    margin-top: 3px;
+}
+
+/* Filter Chips */
+.chip-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.chip {
+    height: 34px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.18s;
+}
+
+.chip:hover {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+}
+
+.chip.active {
+    background: var(--text-primary);
+    color: var(--bg-canvas);
+    border-color: var(--text-primary);
+}
+
+/* --- Live Grid --- */
+.live-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 18px;
+}
+
+.live-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.live-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+}
+
+.live-thumb {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #181D26;
+    overflow: hidden;
+}
+
+.live-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+}
+
+.live-card:hover .live-thumb img {
+    transform: scale(1.04);
+}
+
+.live-thumb-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.72) 100%);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.live-badges {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.badge-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent-live);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    padding: 4px 9px;
+    border-radius: 6px;
+    text-transform: uppercase;
+}
+
+.badge-live::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #fff;
+    animation: pulseLive 1.4s infinite;
+}
+
+@keyframes pulseLive {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+}
+
+.badge-viewers {
+    background: rgba(11, 13, 17, 0.72);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 6px;
+}
+
+.live-card-body {
+    padding: 14px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.live-card-title {
+    font-weight: 700;
+    font-size: 14.5px;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 4px;
+}
+
+.live-card-meta {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+/* Avatar */
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 15px;
+    color: #fff;
+    flex-shrink: 0;
+    position: relative;
+}
+
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatar img + span {
+    display: none;
+}
+
+.avatar-sm { width: 32px; height: 32px; font-size: 12px; }
+.avatar-lg { width: 64px; height: 64px; font-size: 24px; }
+.avatar-xl { width: 84px; height: 84px; font-size: 32px; }
+
+.verified-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--accent-sky);
+    color: #081018;
+    font-size: 10px;
+    font-weight: 800;
+    vertical-align: middle;
+}
+
+/* --- Live Room Theater --- */
+.live-theater {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
+    gap: 18px;
+    align-items: stretch;
+}
+
+.stage-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.stage-video-wrap {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #080A0E;
+    overflow: hidden;
+}
+
+.stage-video-wrap img,
+.stage-video-wrap video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.stage-top-bar {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    z-index: 4;
+}
+
+.host-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(11, 13, 17, 0.78);
+    backdrop-filter: blur(10px);
+    padding: 6px 12px 6px 6px;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.gift-banner-overlay {
+    position: absolute;
+    left: 16px;
+    bottom: 72px;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.gift-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(17, 21, 30, 0.92);
+    border: 1px solid rgba(255, 184, 0, 0.45);
+    padding: 8px 16px;
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-md);
+    animation: slideGift 0.35s ease;
+}
+
+@keyframes slideGift {
+    from { opacity: 0; transform: translateX(-24px) scale(0.95); }
+    to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+.gift-banner-icon {
+    font-size: 28px;
+    line-height: 1;
+}
+
+.floating-fx-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 5;
+}
+
+.floating-emoji {
+    position: absolute;
+    bottom: 16px;
+    font-size: 30px;
+    animation: floatUp 2.6s ease-out forwards;
+}
+
+@keyframes floatUp {
+    0% { transform: translateY(0) scale(0.7); opacity: 0; }
+    15% { opacity: 1; transform: translateY(-30px) scale(1.1); }
+    100% { transform: translateY(-280px) scale(1.25); opacity: 0; }
+}
+
+.stage-footer {
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.quick-gift-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    background: rgba(255, 255, 255, 0.02);
+    border-top: 1px solid var(--border-subtle);
+    flex-wrap: wrap;
+}
+
+.quick-gift-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: transform 0.15s, background 0.18s;
+}
+
+.quick-gift-btn:hover {
+    background: var(--bg-hover);
+    transform: translateY(-1px);
+}
+
+.quick-gift-price {
+    color: var(--accent-gold);
+    font-size: 11.5px;
+}
+
+/* Live Chat Panel */
+.chat-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    display: flex;
+    flex-direction: column;
+    height: 580px;
+    overflow: hidden;
+}
+
+.chat-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 700;
+}
+
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.chat-msg {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    font-size: 13.5px;
+}
+
+.chat-msg-gift {
+    background: var(--accent-gold-soft);
+    border-radius: var(--radius-md);
+    padding: 9px 11px;
+}
+
+.chat-msg-system {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    background: rgba(255, 255, 255, 0.04);
+    padding: 8px 11px;
+    border-radius: var(--radius-sm);
+}
+
+.chat-author {
+    font-weight: 700;
+    margin-right: 6px;
+    cursor: pointer;
+}
+
+.chat-author:hover {
+    text-decoration: underline;
+}
+
+.chat-form {
+    padding: 12px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    gap: 8px;
+}
+
+.chat-form input {
+    flex: 1;
+    height: 40px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    padding: 0 14px;
+    font-size: 13.5px;
+}
+
+.chat-form input:focus {
+    outline: none;
+    border-color: var(--border-strong);
+}
+
+/* --- Creators Grid --- */
+.creators-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 18px;
+}
+
+.creator-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transition: border-color 0.2s, transform 0.2s;
+}
+
+.creator-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+}
+
+.creator-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.creator-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 10px 0;
+    border-top: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+    text-align: center;
+}
+
+.stat-val {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 15px;
+}
+
+.stat-lbl {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.creator-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: nowrap;
+}
+
+.creator-actions .btn-sm {
+    padding: 0 10px;
+}
+
+/* --- Status Feed & Comments --- */
+.status-layout {
+    max-width: 780px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.composer-card,
+.status-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+}
+
+.composer-card textarea {
+    width: 100%;
+    min-height: 84px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    font-size: 14px;
+    resize: vertical;
+    margin-bottom: 12px;
+}
+
+.composer-card textarea:focus {
+    outline: none;
+    border-color: var(--border-strong);
+}
+
+.composer-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.composer-selects {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.input-select,
+.input-field {
+    height: 38px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 0 12px;
+    font-size: 13.5px;
+    width: 100%;
+}
+
+.input-select:focus,
+.input-field:focus {
+    outline: none;
+    border-color: var(--border-strong);
+}
+
+.status-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.status-body {
+    font-size: 14.5px;
+    line-height: 1.6;
+    margin-bottom: 14px;
+    white-space: pre-wrap;
+}
+
+.status-tags {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+
+.tag-pill {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+}
+
+.status-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.comments-box {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.comment-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    background: rgba(255, 255, 255, 0.025);
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+}
+
+.comment-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.comment-form input {
+    flex: 1;
+    height: 36px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-pill);
+    padding: 0 14px;
+    font-size: 13px;
+}
+
+/* --- Direct Messages (Chat Antar Profil) --- */
+.dm-layout {
+    display: grid;
+    grid-template-columns: 310px minmax(0, 1fr);
+    gap: 16px;
+    height: calc(100vh - 180px);
+    min-height: 500px;
+}
+
+.dm-list-panel,
+.dm-chat-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.dm-list-header {
+    padding: 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.dm-list-scroll {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.dm-thread-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px 14px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    transition: background 0.15s;
+}
+
+.dm-thread-item:hover,
+.dm-thread-item.active {
+    background: var(--bg-elevated);
+}
+
+.dm-messages-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.dm-bubble {
+    max-width: 72%;
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 13.5px;
+    line-height: 1.45;
+}
+
+.dm-bubble-in {
+    align-self: flex-start;
+    background: var(--bg-elevated);
+    border-bottom-left-radius: 4px;
+}
+
+.dm-bubble-out {
+    align-self: flex-end;
+    background: var(--accent-live);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+}
+
+.dm-time {
+    font-size: 10.5px;
+    opacity: 0.65;
+    margin-top: 4px;
+    display: block;
+}
+
+/* --- Deposit Page --- */
+.deposit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.pkg-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    cursor: pointer;
+    transition: all 0.18s;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.pkg-card:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-elevated);
+}
+
+.pkg-card.selected {
+    border-color: var(--accent-gold);
+    background: rgba(255, 184, 0, 0.08);
+}
+
+.pkg-coins {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent-gold);
+}
+
+.pkg-bonus {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-emerald);
+}
+
+.pkg-price {
+    font-size: 15px;
+    font-weight: 700;
+    margin-top: 4px;
+}
+
+.payment-methods-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.method-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.18s;
+}
+
+.method-card.selected {
+    border-color: var(--accent-emerald);
+    background: var(--accent-emerald-soft);
+}
+
+/* --- Profile Page --- */
+.profile-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 20px;
+}
+
+.card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+}
+
+.form-group {
+    margin-bottom: 14px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+}
+
+.tx-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.tx-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--bg-elevated);
+    border-radius: var(--radius-md);
+}
+
+/* --- Modals --- */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(5, 7, 10, 0.78);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.modal-backdrop.open {
+    display: flex;
+}
+
+.modal {
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-xl);
+    padding: 24px;
+    box-shadow: var(--shadow-lg);
+}
+
+.modal-wide {
+    max-width: 680px;
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.modal-header h2 {
+    font-family: var(--font-display);
+    font-size: 20px;
+}
+
+.modal-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    font-size: 16px;
+    display: grid;
+    place-items: center;
+}
+
+.modal-close:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.tabs {
+    display: flex;
+    background: var(--bg-elevated);
+    padding: 4px;
+    border-radius: var(--radius-pill);
+    margin-bottom: 18px;
+}
+
+.tab-btn {
+    flex: 1;
+    height: 34px;
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.tab-btn.active {
+    background: var(--accent-live);
+    color: #fff;
+}
+
+/* Gift Drawer Grid */
+.gift-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.gift-item {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    padding: 12px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.16s;
+}
+
+.gift-item:hover {
+    background: var(--bg-hover);
+    transform: translateY(-2px);
+}
+
+.gift-item.selected {
+    border-color: var(--accent-gold);
+    background: var(--accent-gold-soft);
+}
+
+.gift-item-icon {
+    font-size: 32px;
+    margin-bottom: 6px;
+}
+
+.gift-item-name {
+    font-weight: 700;
+    font-size: 12.5px;
+    margin-bottom: 2px;
+}
+
+.gift-item-price {
+    color: var(--accent-gold);
+    font-weight: 700;
+    font-size: 12px;
+}
+
+/* Toast */
+.toast-container {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.toast {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    font-size: 13.5px;
+    font-weight: 500;
+    max-width: 360px;
+    animation: fadeIn 0.2s ease;
+}
+
+.toast-success { border-left: 4px solid var(--accent-emerald); }
+.toast-error { border-left: 4px solid var(--accent-live); }
+.toast-gold { border-left: 4px solid var(--accent-gold); }
+
+/* Mobile Bottom Nav */
+.mobile-nav {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    background: rgba(11, 13, 17, 0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border-subtle);
+    padding: 6px 4px;
+    justify-content: space-around;
+}
+
+.mobile-nav button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    padding: 6px 8px;
+}
+
+.mobile-nav button.active {
+    color: var(--accent-live);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-secondary);
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .live-theater {
+        grid-template-columns: 1fr;
+    }
+    .chat-panel {
+        height: 420px;
+    }
+    .profile-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 820px) {
+    .sidebar {
+        display: none;
+    }
+    .mobile-nav {
+        display: flex;
+    }
+    .main-content {
+        padding: 16px 14px 86px;
+    }
+    .topbar {
+        padding: 0 12px;
+    }
+    .topbar-search {
+        display: none;
+    }
+    .dm-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+    }
+    .dm-list-panel {
+        max-height: 240px;
+    }
+    .dm-chat-panel {
+        height: 440px;
+    }
+}
+
+</style>
 </head>
 <body>
 <div class="app-shell">
@@ -585,7 +2070,1941 @@
 <!-- Toast Container -->
 <div class="toast-container" id="toastContainer"></div>
 
-<script src="assets/js/config.js"></script>
-<script src="assets/js/app.js"></script>
+<script>
+/**
+ * Konfigurasi Server API LIVEGO
+ * - Jika di-hosting di server PHP yang sama (cPanel / XAMPP / VPS), biarkan default './api.php'.
+ * - Jika frontend di-hosting di GitHub Pages, isi URL lengkap api.php online Anda di sini
+ *   (contoh: 'https://domain-anda.com/livego/api.php') atau ubah langsung dari menu Profil / Login di aplikasi.
+ */
+window.LIVEGO_CONFIG = {
+    DEFAULT_API_URL: './api.php',
+    APP_NAME: 'LIVEGO',
+    POLL_INTERVAL_MS: 3000,
+    GITHUB_REPO: 'https://github.com/websprodigital/livego',
+    DRIVE_FOLDER: 'https://drive.google.com/drive/folders/1CzsIud5ZCtPMYU_xLnRWfdXi9rjDErO2'
+};
+
+
+/**
+ * LIVEGO Local Interactive Fallback Engine
+ * Aktif otomatis hanya jika index.html dibuka langsung tanpa server PHP (file:// atau static preview).
+ * Jika api.php online tersedia, aplikasi selalu menggunakan api.php secara penuh.
+ */
+window.LIVEGO_LOCAL_ENGINE = (function () {
+    const DB_KEY = 'livego_local_preview_db_v1';
+
+    const GIFTS = [
+        { id: 'koin_emas', name: 'Koin Emas', category: 'coin', icon: '🪙', price: 10, effect: 'sparkle' },
+        { id: 'mawar', name: 'Mawar Merah', category: 'saweran', icon: '🌹', price: 15, effect: 'float' },
+        { id: 'kopi_santai', name: 'Kopi Susu', category: 'saweran', icon: '☕', price: 25, effect: 'float' },
+        { id: 'tepuk_tangan', name: 'Tepuk Tangan', category: 'saweran', icon: '👏', price: 50, effect: 'burst' },
+        { id: 'mik_emas', name: 'Mikrofon Emas', category: 'saweran', icon: '🎙️', price: 100, effect: 'burst' },
+        { id: 'roket', name: 'Roket Meluncur', category: 'saweran', icon: '🚀', price: 250, effect: 'banner' },
+        { id: 'mobil_sport', name: 'Mobil Sport', category: 'sultan', icon: '🏎️', price: 500, effect: 'mega' },
+        { id: 'mahkota', name: 'Mahkota Sultan', category: 'sultan', icon: '👑', price: 1000, effect: 'mega' },
+        { id: 'istana', name: 'Istana Berlian', category: 'sultan', icon: '🏰', price: 2500, effect: 'mega' },
+        { id: 'kucing_gemoy', name: 'Kucing Gemoy', category: 'binatang', icon: '🐱', price: 20, effect: 'float' },
+        { id: 'anjing_imut', name: 'Puppy Setia', category: 'binatang', icon: '🐶', price: 30, effect: 'float' },
+        { id: 'panda_imut', name: 'Panda Imut', category: 'binatang', icon: '🐼', price: 60, effect: 'burst' },
+        { id: 'rubah_api', name: 'Rubah Api', category: 'binatang', icon: '🦊', price: 120, effect: 'banner' },
+        { id: 'elang_emas', name: 'Elang Emas', category: 'binatang', icon: '🦅', price: 200, effect: 'banner' },
+        { id: 'paus_biru', name: 'Paus Biru', category: 'binatang', icon: '🐳', price: 350, effect: 'mega' },
+        { id: 'singa_emas', name: 'Singa Emas', category: 'binatang', icon: '🦁', price: 750, effect: 'mega' },
+        { id: 'naga_langit', name: 'Naga Langit', category: 'binatang', icon: '🐉', price: 1500, effect: 'mega' }
+    ];
+
+    const PACKAGES = [
+        { id: 'pkg_100', coins: 100, bonus: 0, price_idr: 10000, label: 'Starter' },
+        { id: 'pkg_300', coins: 300, bonus: 30, price_idr: 29000, label: 'Hemat' },
+        { id: 'pkg_600', coins: 600, bonus: 80, price_idr: 55000, label: 'Populer' },
+        { id: 'pkg_1500', coins: 1500, bonus: 250, price_idr: 135000, label: 'Favorit' },
+        { id: 'pkg_3500', coins: 3500, bonus: 700, price_idr: 300000, label: 'VIP' },
+        { id: 'pkg_10000', coins: 10000, bonus: 2500, price_idr: 850000, label: 'Sultan' }
+    ];
+
+    const METHODS = [
+        { id: 'qris', name: 'QRIS Instan', type: 'QRIS', desc: 'Scan dari semua aplikasi pembayaran' },
+        { id: 'dana', name: 'DANA', type: 'E-Wallet', desc: 'Otomatis masuk dalam hitungan detik' },
+        { id: 'gopay', name: 'GoPay', type: 'E-Wallet', desc: 'Praktis tanpa biaya admin tambahan' },
+        { id: 'ovo', name: 'OVO', type: 'E-Wallet', desc: 'Pembayaran instan via OVO Cash' },
+        { id: 'bca', name: 'BCA Virtual Account', type: 'Bank', desc: 'Transfer VA BCA 24 jam' },
+        { id: 'mandiri', name: 'Mandiri VA', type: 'Bank', desc: 'Transfer VA Bank Mandiri' }
+    ];
+
+    function nowStr() {
+        const d = new Date();
+        return d.toISOString().slice(0, 19).replace('T', ' ');
+    }
+
+    function makeSvgThumb(title, emoji, c1, c2) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="800" height="450" fill="url(#g)"/><circle cx="640" cy="110" r="140" fill="rgba(255,255,255,0.06)"/><circle cx="150" cy="360" r="170" fill="rgba(255,255,255,0.05)"/><text x="50%" y="46%" dominant-baseline="middle" text-anchor="middle" font-size="92">${emoji}</text><text x="50%" y="68%" dominant-baseline="middle" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="700" font-size="28" opacity="0.92">${title}</text></svg>`;
+        return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    window.LIVEGO_THUMB_FALLBACKS = {
+        'assets/img/live_music.jpg': makeSvgThumb('Akustik Live Studio', '🎸', '#2B151D', '#131720'),
+        'assets/img/live_gaming.jpg': makeSvgThumb('Esports Live Arena', '🎮', '#112233', '#0D131F'),
+        'assets/img/live_talkshow.jpg': makeSvgThumb('Jakarta Live Talkshow', '🎙️', '#261E14', '#131720'),
+        'assets/img/live_dance.jpg': makeSvgThumb('Urban Dance Stage', '💃', '#132620', '#131720')
+    };
+
+    function seed() {
+        const now = nowStr();
+        return {
+            seq: { users: 6, rooms: 5, live_msgs: 8, statuses: 5, comments: 6, dms: 4, tx: 3 },
+            users: [
+                { id: 1, username: 'nadia_akustik', display_name: 'Nadia Kirana', email: 'nadia@livego.id', password: 'livego123', role: 'creator', category: 'Musik', bio: 'Penyanyi akustik & penulis lagu dari Bandung. Request lagu favoritmu tiap malam di LIVEGO!', location: 'Bandung, ID', avatar_url: 'assets/img/live_music.jpg', avatar_color: '#FF3358', verified: true, coins: 4200, earned_coins: 18450, is_live: true, followers: [2, 3, 4, 5], following: [2, 3], created_at: now },
+                { id: 2, username: 'rafa_gaming', display_name: 'Rafa Pratama', email: 'rafa@livego.id', password: 'livego123', role: 'creator', category: 'Gaming', bio: 'Pro FPS & Mabar santai setiap sore. Yang kirim Singa Emas langsung mabar 1 squad!', location: 'Jakarta, ID', avatar_url: 'assets/img/live_gaming.jpg', avatar_color: '#0EA5E9', verified: true, coins: 2850, earned_coins: 12900, is_live: true, followers: [1, 3, 5], following: [1, 4], created_at: now },
+                { id: 3, username: 'dimas_talk', display_name: 'Dimas Saputra', email: 'dimas@livego.id', password: 'livego123', role: 'creator', category: 'Talkshow', bio: 'Ngobrol santai soal bisnis kreatif, teknologi, dan curhat malam bareng komunitas LIVEGO.', location: 'Jakarta Selatan, ID', avatar_url: 'assets/img/live_talkshow.jpg', avatar_color: '#F59E0B', verified: true, coins: 3100, earned_coins: 9600, is_live: true, followers: [1, 2, 4, 5], following: [1], created_at: now },
+                { id: 4, username: 'clara_dance', display_name: 'Clara Wijaya', email: 'clara@livego.id', password: 'livego123', role: 'creator', category: 'Dance', bio: 'Koreografer & urban dancer. Live latihan koreo baru + tantangan dance request dari penonton!', location: 'Surabaya, ID', avatar_url: 'assets/img/live_dance.jpg', avatar_color: '#10B981', verified: true, coins: 1950, earned_coins: 14200, is_live: true, followers: [1, 2, 3, 5], following: [1, 3], created_at: now },
+                { id: 5, username: 'demo_user', display_name: 'Budi Santoso', email: 'demo@livego.id', password: 'livego123', role: 'viewer', category: 'Hiburan', bio: 'Penggemar live musik & mabar di LIVEGO. Siap sawer kreator favorit!', location: 'Yogyakarta, ID', avatar_url: '', avatar_color: '#FF6B35', verified: false, coins: 1500, earned_coins: 0, is_live: false, followers: [1], following: [1, 2, 3, 4], created_at: now }
+            ],
+            sessions: {},
+            rooms: [
+                { id: 1, host_id: 1, title: 'Akustik Malam Minggu • Request Lagu Galau & Indie 🎸', category: 'Musik', thumbnail: 'assets/img/live_music.jpg', viewers: 1284, total_gifts: 4850, status: 'live', started_at: now },
+                { id: 2, host_id: 2, title: 'Push Rank Immortal + Mabar Bareng Penonton 🔥', category: 'Gaming', thumbnail: 'assets/img/live_gaming.jpg', viewers: 942, total_gifts: 3120, status: 'live', started_at: now },
+                { id: 3, host_id: 3, title: 'Podcast Malam: Cerita Sukses Kreator & Tanya Jawab', category: 'Talkshow', thumbnail: 'assets/img/live_talkshow.jpg', viewers: 618, total_gifts: 2400, status: 'live', started_at: now },
+                { id: 4, host_id: 4, title: 'Latihan Koreo Hip-Hop Baru + Dance Challenge 💃', category: 'Dance', thumbnail: 'assets/img/live_dance.jpg', viewers: 835, total_gifts: 3950, status: 'live', started_at: now }
+            ],
+            live_messages: [
+                { id: 1, room_id: 1, user_id: 1, type: 'chat', content: 'Halo semua! Selamat datang di panggung akustik LIVEGO 🎸 Mau request lagu apa malam ini?', gift: null, created_at: now },
+                { id: 2, room_id: 1, user_id: 5, type: 'chat', content: 'Kak Nadia suaranya adem banget! Request lagu Tulus dong 🙌', gift: null, created_at: now },
+                { id: 3, room_id: 1, user_id: 3, type: 'gift', content: 'mengirim Kucing Gemoy x2 (40 Koin)', gift: { id: 'kucing_gemoy', name: 'Kucing Gemoy', icon: '🐱', qty: 2, total_coins: 40, effect: 'float' }, created_at: now },
+                { id: 4, room_id: 2, user_id: 2, type: 'chat', content: 'Gas mabar guys! Tulis ID kalian di live chat ya!', gift: null, created_at: now },
+                { id: 5, room_id: 3, user_id: 3, type: 'chat', content: 'Selamat malam teman-teman LIVEGO, topik malam ini bebas curhat & diskusi karier kreatif!', gift: null, created_at: now },
+                { id: 6, room_id: 4, user_id: 4, type: 'chat', content: 'Pemanasan dulu sebelum koreo inti! Drop emoji api kalau siap 🔥', gift: null, created_at: now }
+            ],
+            statuses: [
+                { id: 1, user_id: 1, content: 'Baru selesai latihan 3 lagu akustik baru buat live malam ini! Terima kasih buat semua yang sudah kirim gift Kucing Gemoy & Mawar kemarin ❤️', mood: '🎵 Lagi di Studio', tag: 'Musik', likes: [2, 3, 4, 5], created_at: now },
+                { id: 2, user_id: 2, content: 'Win streak 8x berturut-turut hari ini! Jam 20.00 WIB kita lanjut open mabar di room LIVEGO, siapkan squad terbaik kalian.', mood: '🔥 On Fire', tag: 'Gaming', likes: [1, 5], created_at: now },
+                { id: 3, user_id: 3, content: 'Lagi nyiapin bintang tamu spesial buat Talkshow akhir pekan. Menurut kalian topik apa yang paling seru dibahas bareng?', mood: '🎙️ Persiapan Live', tag: 'Talkshow', likes: [1, 2, 4], created_at: now },
+                { id: 4, user_id: 4, content: 'Koreo baru akhirnya kelar 100%! Yang mau lihat tutorial pelan-pelan mampir ke Live aku sekarang ya 💃✨', mood: '✨ Semangat', tag: 'Dance', likes: [1, 3, 5], created_at: now }
+            ],
+            comments: [
+                { id: 1, status_id: 1, user_id: 5, content: 'Siap merapat kak Nadia! Ditunggu lagu barunya 🎸', created_at: now },
+                { id: 2, status_id: 1, user_id: 3, content: 'Keren banget konsistensinya, sukses terus live-nya!', created_at: now },
+                { id: 3, status_id: 2, user_id: 5, content: 'Ikut mabar bang Rafa, aku support dari belakang!', created_at: now },
+                { id: 4, status_id: 3, user_id: 1, content: 'Bahas tips membangun komunitas kreator yang solid bang!', created_at: now }
+            ],
+            dms: [
+                { id: 1, from_id: 1, to_id: 5, content: 'Halo Budi! Makasih banyak ya sudah sering hadir di live akustik aku 🎸', read: false, created_at: now },
+                { id: 2, from_id: 2, to_id: 5, content: 'Yo bro, nanti malam jadi ikut mabar kan? DM ID game-nya di sini aja!', read: false, created_at: now },
+                { id: 3, from_id: 5, to_id: 1, content: 'Sama-sama kak Nadia! Keren banget lagunya tadi malam 🙌', read: true, created_at: now }
+            ],
+            transactions: [
+                { id: 1, user_id: 5, type: 'deposit', amount_coins: 1500, amount_idr: 135000, method: 'QRIS Instan', invoice: 'INV-LG-20260001', note: 'Deposit Paket Favorit (1500 Koin)', created_at: now }
+            ]
+        };
+    }
+
+    function loadDb() {
+        try {
+            const raw = localStorage.getItem(DB_KEY);
+            if (raw) return JSON.parse(raw);
+        } catch (_) {}
+        const s = seed();
+        saveDb(s);
+        return s;
+    }
+
+    function saveDb(db) {
+        try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (_) {}
+    }
+
+    function pubUser(u, viewerId) {
+        return {
+            id: u.id, username: u.username, display_name: u.display_name,
+            email: viewerId === u.id ? u.email : '', role: u.role, category: u.category,
+            bio: u.bio, location: u.location, avatar_url: u.avatar_url, avatar_color: u.avatar_color,
+            verified: !!u.verified, coins: viewerId === u.id ? u.coins : null,
+            earned_coins: u.earned_coins || 0, is_live: !!u.is_live,
+            followers_count: (u.followers || []).length, following_count: (u.following || []).length,
+            is_following: viewerId ? (u.followers || []).includes(viewerId) : false, created_at: u.created_at
+        };
+    }
+
+    function fail(msg, status = 400) {
+        const e = new Error(msg);
+        e.status = status;
+        throw e;
+    }
+
+    async function handle(action, { params = {}, body = {}, token = '' } = {}) {
+        const db = loadDb();
+        const meId = token && db.sessions[token] ? db.sessions[token] : null;
+        const me = meId ? db.users.find((u) => u.id === meId) : null;
+        const needAuth = () => { if (!me) fail('Silakan login terlebih dahulu.', 401); return me; };
+
+        switch (action) {
+            case 'ping':
+                return { ok: true, app: 'LIVEGO', mode: 'local', users_count: db.users.length, live_rooms_count: db.rooms.filter((r) => r.status === 'live').length };
+            case 'me':
+                if (!me) return { ok: true, authenticated: false, user: null, unread_dms: 0 };
+                return { ok: true, authenticated: true, user: pubUser(me, me.id), unread_dms: db.dms.filter((m) => m.to_id === me.id && !m.read).length };
+            case 'login': {
+                const idf = String(body.identifier || '').toLowerCase().trim();
+                const found = db.users.find((u) => u.username.toLowerCase() === idf || u.email.toLowerCase() === idf);
+                if (!found || found.password !== body.password) fail('Username/email atau password salah.', 401);
+                const tk = 'local_' + Math.random().toString(36).slice(2) + Date.now();
+                db.sessions[tk] = found.id;
+                saveDb(db);
+                return { ok: true, token: tk, user: pubUser(found, found.id), message: 'Login berhasil! Selamat datang, ' + found.display_name + '.' };
+            }
+            case 'register': {
+                const uname = String(body.username || '').toLowerCase().replace(/[^a-z0-9_]/g, '');
+                if (uname.length < 3) fail('Username minimal 3 karakter.');
+                if (db.users.some((u) => u.username.toLowerCase() === uname)) fail('Username sudah dipakai.', 409);
+                const id = db.seq.users++;
+                const u = {
+                    id, username: uname, display_name: body.display_name || uname, email: body.email || '',
+                    password: body.password || '123456', role: body.role === 'creator' ? 'creator' : 'viewer',
+                    category: body.category || 'Hiburan', bio: 'Pengguna baru LIVEGO.', location: 'Indonesia',
+                    avatar_url: '', avatar_color: '#FF3358', verified: false, coins: 250, earned_coins: 0,
+                    is_live: false, followers: [], following: [1], created_at: nowStr()
+                };
+                db.users.push(u);
+                const tk = 'local_' + Math.random().toString(36).slice(2) + Date.now();
+                db.sessions[tk] = id;
+                saveDb(db);
+                return { ok: true, token: tk, user: pubUser(u, id), message: 'Akun berhasil dibuat! Bonus 250 Koin.' };
+            }
+            case 'logout':
+                if (token) delete db.sessions[token];
+                saveDb(db);
+                return { ok: true };
+            case 'live_list': {
+                const cat = params.category || 'Semua';
+                const rooms = db.rooms.filter((r) => r.status === 'live' && (cat === 'Semua' || r.category === cat))
+                    .map((r) => ({ ...r, host: pubUser(db.users.find((u) => u.id === r.host_id), meId) }));
+                return { ok: true, rooms };
+            }
+            case 'live_start': {
+                const u = needAuth();
+                db.rooms.forEach((r) => { if (r.host_id === u.id) r.status = 'ended'; });
+                const id = db.seq.rooms++;
+                const room = { id, host_id: u.id, title: body.title, category: body.category || 'Hiburan', thumbnail: body.thumbnail || 'assets/img/live_talkshow.jpg', viewers: 1, total_gifts: 0, status: 'live', started_at: nowStr() };
+                db.rooms.push(room);
+                u.is_live = true; u.role = 'creator';
+                db.live_messages.push({ id: db.seq.live_msgs++, room_id: id, user_id: u.id, type: 'system', content: u.display_name + ' memulai siaran LIVE!', gift: null, created_at: nowStr() });
+                saveDb(db);
+                return { ok: true, room: { ...room, host: pubUser(u, u.id) }, message: 'Siaran LIVE aktif!' };
+            }
+            case 'live_end': {
+                const u = needAuth();
+                db.rooms.forEach((r) => { if (r.host_id === u.id) r.status = 'ended'; });
+                u.is_live = false;
+                saveDb(db);
+                return { ok: true };
+            }
+            case 'live_detail': {
+                const rid = Number(params.room_id);
+                const since = Number(params.since_id || 0);
+                const room = db.rooms.find((r) => r.id === rid);
+                if (!room) fail('Ruang live tidak ditemukan.', 404);
+                const host = db.users.find((u) => u.id === room.host_id);
+                const messages = db.live_messages.filter((m) => m.room_id === rid && m.id > since).map((m) => {
+                    const sender = db.users.find((u) => u.id === m.user_id);
+                    return { ...m, user: sender ? pubUser(sender, meId) : null };
+                });
+                return { ok: true, room: { ...room, host: host ? pubUser(host, meId) : null }, messages };
+            }
+            case 'live_chat_send': {
+                const u = needAuth();
+                const msg = { id: db.seq.live_msgs++, room_id: Number(body.room_id), user_id: u.id, type: 'chat', content: body.content, gift: null, created_at: nowStr() };
+                db.live_messages.push(msg);
+                saveDb(db);
+                return { ok: true, message: { ...msg, user: pubUser(u, u.id) } };
+            }
+            case 'creators': {
+                const cat = params.category || 'Semua';
+                const q = String(params.q || '').toLowerCase();
+                const list = db.users.filter((u) => u.role === 'creator' && (cat === 'Semua' || u.category === cat) && (!q || (u.display_name + ' ' + u.username + ' ' + u.bio).toLowerCase().includes(q)))
+                    .map((u) => {
+                        const room = db.rooms.find((r) => r.host_id === u.id && r.status === 'live');
+                        return { ...pubUser(u, meId), is_live: !!room, live_room_id: room ? room.id : null, live_viewers: room ? room.viewers : 0 };
+                    });
+                return { ok: true, creators: list };
+            }
+            case 'users':
+                return { ok: true, users: db.users.map((u) => pubUser(u, meId)) };
+            case 'profile_get': {
+                const target = db.users.find((u) => u.id === Number(params.user_id));
+                if (!target) fail('Profil tidak ditemukan.', 404);
+                const live_room = db.rooms.find((r) => r.host_id === target.id && r.status === 'live') || null;
+                return { ok: true, profile: pubUser(target, meId), live_room };
+            }
+            case 'profile_update': {
+                const u = needAuth();
+                Object.assign(u, { display_name: body.display_name || u.display_name, bio: body.bio ?? u.bio, role: body.role || u.role, category: body.category || u.category, location: body.location || u.location });
+                saveDb(db);
+                return { ok: true, user: pubUser(u, u.id), message: 'Profil berhasil diperbarui.' };
+            }
+            case 'follow_toggle': {
+                const u = needAuth();
+                const t = db.users.find((x) => x.id === Number(body.target_user_id));
+                if (!t) fail('Akun tidak ditemukan.', 404);
+                const has = t.followers.includes(u.id);
+                if (has) {
+                    t.followers = t.followers.filter((id) => id !== u.id);
+                    u.following = u.following.filter((id) => id !== t.id);
+                } else {
+                    t.followers.push(u.id);
+                    if (!u.following.includes(t.id)) u.following.push(t.id);
+                }
+                saveDb(db);
+                return { ok: true, is_following: !has, followers_count: t.followers.length };
+            }
+            case 'gift_catalog':
+                return { ok: true, gifts: GIFTS };
+            case 'gift_send': {
+                const u = needAuth();
+                const g = GIFTS.find((x) => x.id === body.gift_id);
+                const qty = Math.max(1, Number(body.qty || 1));
+                const cost = g.price * qty;
+                if (u.coins < cost) fail('Saldo koin tidak cukup! Silakan Deposit Koin.', 402);
+                const t = db.users.find((x) => x.id === Number(body.target_user_id));
+                u.coins -= cost;
+                if (t) { t.earned_coins += cost; t.coins += Math.floor(cost * 0.8); }
+                const giftPayload = { ...g, qty, total_coins: cost };
+                const txId = db.seq.tx++;
+                db.transactions.push({ id: txId, user_id: u.id, type: 'gift_sent', amount_coins: -cost, amount_idr: 0, method: 'Saldo Koin', invoice: 'GFT-LG-' + String(txId).padStart(6, '0'), note: `Kirim ${g.icon} ${g.name} x${qty} ke ${t ? t.display_name : 'Kreator'}`, created_at: nowStr() });
+                let live_message = null;
+                if (Number(body.room_id) > 0) {
+                    const r = db.rooms.find((x) => x.id === Number(body.room_id));
+                    if (r) r.total_gifts += cost;
+                    live_message = { id: db.seq.live_msgs++, room_id: Number(body.room_id), user_id: u.id, type: 'gift', content: `mengirim ${g.name} x${qty} (${cost} Koin)` + (body.note ? ` — "${body.note}"` : ''), gift: giftPayload, created_at: nowStr() };
+                    db.live_messages.push(live_message);
+                }
+                saveDb(db);
+                return { ok: true, balance: u.coins, gift: giftPayload, live_message, message: `Berhasil mengirim ${g.icon} ${g.name} x${qty}!` };
+            }
+            case 'deposit_packages':
+                return { ok: true, packages: PACKAGES, methods: METHODS };
+            case 'deposit_create': {
+                const u = needAuth();
+                const pkg = PACKAGES.find((p) => p.id === body.package_id);
+                const pm = METHODS.find((m) => m.id === body.payment_method);
+                const total = pkg.coins + pkg.bonus;
+                u.coins += total;
+                const txId = db.seq.tx++;
+                const tx = { id: txId, user_id: u.id, type: 'deposit', amount_coins: total, amount_idr: pkg.price_idr, method: pm.name, invoice: 'INV-LG-' + String(txId).padStart(6, '0'), note: `Deposit ${pkg.label} (${pkg.coins} + ${pkg.bonus} Bonus Koin)`, created_at: nowStr() };
+                db.transactions.push(tx);
+                saveDb(db);
+                return { ok: true, balance: u.coins, transaction: tx, message: `Deposit berhasil! +${total} Koin ditambahkan.` };
+            }
+            case 'transactions': {
+                const u = needAuth();
+                return { ok: true, transactions: db.transactions.filter((t) => t.user_id === u.id).slice().reverse() };
+            }
+            case 'statuses_list': {
+                const uid = Number(params.user_id || 0);
+                const list = db.statuses.slice().reverse().filter((s) => !uid || s.user_id === uid).map((s) => ({
+                    ...s,
+                    likes_count: s.likes.length,
+                    liked_by_me: meId ? s.likes.includes(meId) : false,
+                    user: pubUser(db.users.find((u) => u.id === s.user_id), meId),
+                    comments: db.comments.filter((c) => c.status_id === s.id).map((c) => ({ ...c, user: pubUser(db.users.find((u) => u.id === c.user_id), meId) }))
+                }));
+                return { ok: true, statuses: list };
+            }
+            case 'status_create': {
+                const u = needAuth();
+                const id = db.seq.statuses++;
+                db.statuses.push({ id, user_id: u.id, content: body.content, mood: body.mood || '', tag: body.tag || 'Umum', likes: [], created_at: nowStr() });
+                saveDb(db);
+                return { ok: true, message: 'Status berhasil dipublikasikan!' };
+            }
+            case 'status_like': {
+                const u = needAuth();
+                const st = db.statuses.find((s) => s.id === Number(body.status_id));
+                if (st.likes.includes(u.id)) st.likes = st.likes.filter((id) => id !== u.id);
+                else st.likes.push(u.id);
+                saveDb(db);
+                return { ok: true };
+            }
+            case 'status_comment_add': {
+                const u = needAuth();
+                db.comments.push({ id: db.seq.comments++, status_id: Number(body.status_id), user_id: u.id, content: body.content, created_at: nowStr() });
+                saveDb(db);
+                return { ok: true, message: 'Komentar terkirim.' };
+            }
+            case 'dm_conversations': {
+                const u = needAuth();
+                const map = {};
+                db.dms.forEach((m) => {
+                    if (m.from_id !== u.id && m.to_id !== u.id) return;
+                    const otherId = m.from_id === u.id ? m.to_id : m.from_id;
+                    const other = db.users.find((x) => x.id === otherId);
+                    if (!other) return;
+                    if (!map[otherId]) map[otherId] = { user: pubUser(other, u.id), last_message: m.content, last_time: m.created_at, last_id: m.id, unread: 0 };
+                    else { map[otherId].last_message = m.content; map[otherId].last_time = m.created_at; map[otherId].last_id = m.id; }
+                    if (m.to_id === u.id && !m.read) map[otherId].unread++;
+                });
+                return { ok: true, conversations: Object.values(map).sort((a, b) => b.last_id - a.last_id) };
+            }
+            case 'dm_messages': {
+                const u = needAuth();
+                const wid = Number(params.with_user_id);
+                const other = db.users.find((x) => x.id === wid);
+                const msgs = db.dms.filter((m) => (m.from_id === u.id && m.to_id === wid) || (m.from_id === wid && m.to_id === u.id));
+                msgs.forEach((m) => { if (m.to_id === u.id) m.read = true; });
+                saveDb(db);
+                return { ok: true, with_user: pubUser(other, u.id), messages: msgs };
+            }
+            case 'dm_send': {
+                const u = needAuth();
+                const dm = { id: db.seq.dms++, from_id: u.id, to_id: Number(body.to_user_id), content: body.content, read: false, created_at: nowStr() };
+                db.dms.push(dm);
+                saveDb(db);
+                return { ok: true, message: dm };
+            }
+            default:
+                fail('Action tidak dikenali: ' + action, 404);
+        }
+    }
+
+    return { handle };
+})();
+
+
+/**
+ * LIVEGO Frontend Application (assets/js/app.js)
+ * Terhubung ke api.php (mendukung login online lintas perangkat via Bearer Token)
+ */
+(function () {
+    'use strict';
+
+    const STORAGE_TOKEN_KEY = 'livego_auth_token';
+    const STORAGE_API_KEY = 'livego_api_url';
+
+    const state = {
+        apiUrl: localStorage.getItem(STORAGE_API_KEY) || (window.LIVEGO_CONFIG && window.LIVEGO_CONFIG.DEFAULT_API_URL) || './api.php',
+        token: localStorage.getItem(STORAGE_TOKEN_KEY) || '',
+        useLocalFallback: false,
+        user: null,
+        activeView: 'live',
+        liveCategory: 'Semua',
+        creatorCategory: 'Semua',
+        rooms: [],
+        creators: [],
+        statuses: [],
+        gifts: [],
+        depositPackages: [],
+        paymentMethods: [],
+        selectedPackageId: 'pkg_600',
+        selectedMethodId: 'qris',
+        // Active Live Room
+        activeRoomId: null,
+        activeRoom: null,
+        lastLiveMsgId: 0,
+        shownGiftMsgIds: new Set(),
+        livePollTimer: null,
+        cameraStream: null,
+        // Gift Modal
+        giftTargetUserId: null,
+        giftTargetName: '',
+        giftRoomId: 0,
+        giftCategory: 'all',
+        selectedGiftId: null,
+        giftQty: 1,
+        // DM
+        dmConversations: [],
+        activeDmUserId: null,
+        dmPollTimer: null,
+        allUsersCache: []
+    };
+
+    // --- Helpers ---
+    const $ = (id) => document.getElementById(id);
+
+    function esc(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function formatIdr(n) {
+        return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+    }
+
+    function formatNum(n) {
+        return Number(n || 0).toLocaleString('id-ID');
+    }
+
+    function initials(name) {
+        const parts = String(name || 'LG').trim().split(/\s+/);
+        return ((parts[0]?.[0] || '') + (parts[1]?.[0] || parts[0]?.[1] || '')).toUpperCase();
+    }
+
+    function fallbackThumb(src) {
+        const map = window.LIVEGO_THUMB_FALLBACKS || {};
+        return map[src] || map['assets/img/live_music.jpg'] || '';
+    }
+
+    function renderAvatarHtml(u, sizeClass = '') {
+        if (!u) return `<div class="avatar ${sizeClass}" style="background:#FF3358;">LG</div>`;
+        const init = esc(initials(u.display_name || u.username));
+        if (u.avatar_url) {
+            return `<div class="avatar ${sizeClass}" style="background:${esc(u.avatar_color || '#FF3358')};"><img src="${esc(u.avatar_url)}" alt="${esc(u.display_name)}" onerror="this.remove()"><span>${init}</span></div>`;
+        }
+        return `<div class="avatar ${sizeClass}" style="background:${esc(u.avatar_color || '#FF3358')};">${init}</div>`;
+    }
+
+    function toast(msg, type = 'success') {
+        const box = $('toastContainer');
+        const el = document.createElement('div');
+        el.className = `toast toast-${type}`;
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => {
+            el.style.opacity = '0';
+            el.style.transition = 'opacity 0.25s';
+            setTimeout(() => el.remove(), 260);
+        }, 3400);
+    }
+
+    function openModal(id) {
+        const el = $(id);
+        if (el) el.classList.add('open');
+    }
+
+    function closeModal(id) {
+        const el = $(id);
+        if (el) el.classList.remove('open');
+    }
+
+    // --- API Client ---
+    async function api(action, options = {}) {
+        if (state.useLocalFallback && window.LIVEGO_LOCAL_ENGINE) {
+            return window.LIVEGO_LOCAL_ENGINE.handle(action, {
+                params: options.params || {},
+                body: options.body || {},
+                token: state.token
+            });
+        }
+        const method = options.method || 'GET';
+        const params = new URLSearchParams({ action, ...(options.params || {}) });
+        const sep = state.apiUrl.includes('?') ? '&' : '?';
+        const url = `${state.apiUrl}${sep}${params.toString()}`;
+
+        const headers = { 'Accept': 'application/json' };
+        if (state.token) {
+            headers['Authorization'] = `Bearer ${state.token}`;
+            headers['X-LiveGo-Token'] = state.token;
+        }
+        let body;
+        if (method !== 'GET' && options.body !== undefined) {
+            headers['Content-Type'] = 'application/json';
+            body = JSON.stringify(options.body);
+        }
+
+        const resp = await fetch(url, { method, headers, body });
+        const text = await resp.text();
+        let data;
+        try {
+            data = JSON.parse(text);
+        } catch (_) {
+            throw new Error('Server tidak mengembalikan JSON valid (pastikan dijalankan di PHP server).');
+        }
+        if (!resp.ok || data.ok === false) {
+            const err = new Error(data.error || `HTTP ${resp.status}`);
+            err.status = resp.status;
+            err.data = data;
+            throw err;
+        }
+        return data;
+    }
+
+    // --- Auth & Session ---
+    function setAuth(token, user) {
+        state.token = token || '';
+        state.user = user || null;
+        if (state.token) {
+            localStorage.setItem(STORAGE_TOKEN_KEY, state.token);
+        } else {
+            localStorage.removeItem(STORAGE_TOKEN_KEY);
+        }
+        updateAuthUI();
+    }
+
+    function updateAuthUI() {
+        const authBtn = $('topbarAuthBtn');
+        const coinVal = $('topbarCoinValue');
+        const depBal = $('depositBalanceValue');
+        const giftBal = $('giftModalBalance');
+
+        if (state.user) {
+            authBtn.textContent = `👤 ${state.user.display_name}`;
+            coinVal.textContent = formatNum(state.user.coins || 0);
+            if (depBal) depBal.textContent = formatNum(state.user.coins || 0);
+            if (giftBal) giftBal.textContent = `🪙 ${formatNum(state.user.coins || 0)}`;
+        } else {
+            authBtn.textContent = 'Masuk / Daftar';
+            coinVal.textContent = '0';
+            if (depBal) depBal.textContent = '0';
+            if (giftBal) giftBal.textContent = '🪙 0';
+        }
+        renderProfileView();
+    }
+
+    function requireLogin(promptMsg = 'Silakan login akun LIVEGO terlebih dahulu.') {
+        if (!state.user) {
+            toast(promptMsg, 'error');
+            openModal('authModal');
+            return false;
+        }
+        return true;
+    }
+
+    async function checkServerAndSession() {
+        $('serverUrlLabel').textContent = state.apiUrl;
+        if ($('apiEndpointInput')) $('apiEndpointInput').value = state.apiUrl;
+        state.useLocalFallback = false;
+        try {
+            const ping = await api('ping');
+            $('serverDot').className = 'dot dot-online';
+            $('serverStatusText').textContent = `Online • ${ping.users_count} Akun`;
+            $('navLiveCount').textContent = ping.live_rooms_count || 0;
+        } catch (e) {
+            if (window.LIVEGO_LOCAL_ENGINE) {
+                state.useLocalFallback = true;
+                const ping = await api('ping');
+                $('serverDot').className = 'dot dot-online';
+                $('serverStatusText').textContent = `Mode Preview • ${ping.users_count} Akun`;
+                $('serverUrlLabel').textContent = 'Lokal (Atur api.php di Profil)';
+                $('navLiveCount').textContent = ping.live_rooms_count || 0;
+            } else {
+                $('serverDot').className = 'dot dot-offline';
+                $('serverStatusText').textContent = 'Server Offline';
+                toast('Tidak dapat terhubung ke api.php. Cek pengaturan URL API di menu Profil.', 'error');
+                return;
+            }
+        }
+
+        try {
+            const me = await api('me');
+            if (me.authenticated && me.user) {
+                setAuth(state.token, me.user);
+                updateDmBadge(me.unread_dms || 0);
+            } else {
+                setAuth('', null);
+            }
+        } catch (e) {
+            setAuth('', null);
+        }
+    }
+
+    function updateDmBadge(count) {
+        const badge = $('navDmBadge');
+        if (count > 0) {
+            badge.textContent = count;
+            badge.style.display = 'inline-block';
+        } else {
+            badge.style.display = 'none';
+        }
+    }
+
+    // --- Navigation ---
+    function switchView(viewName) {
+        state.activeView = viewName;
+        document.querySelectorAll('.view-section').forEach((s) => s.classList.remove('active'));
+        const target = $(`view-${viewName}`);
+        if (target) target.classList.add('active');
+
+        document.querySelectorAll('.sidebar .nav-item, .mobile-nav button').forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.view === viewName);
+        });
+
+        if (viewName !== 'live') stopLivePolling();
+        if (viewName !== 'messages') stopDmPolling();
+
+        if (viewName === 'live') {
+            if (!state.activeRoomId) loadLiveRooms();
+        } else if (viewName === 'creators') {
+            loadCreators();
+        } else if (viewName === 'status') {
+            loadStatuses();
+        } else if (viewName === 'messages') {
+            loadDmView();
+        } else if (viewName === 'deposit') {
+            loadDepositView();
+        } else if (viewName === 'profile') {
+            renderProfileView();
+        }
+    }
+
+    // --- LIVE ROOMS & THEATER ---
+    async function loadLiveRooms() {
+        try {
+            const data = await api('live_list', { params: { category: state.liveCategory } });
+            state.rooms = data.rooms || [];
+            $('navLiveCount').textContent = state.rooms.length;
+            renderLiveRoomsGrid();
+        } catch (e) {
+            toast('Gagal memuat daftar live: ' + e.message, 'error');
+        }
+    }
+
+    function renderLiveRoomsGrid() {
+        const grid = $('liveRoomsGrid');
+        const q = ($('globalSearchInput')?.value || '').trim().toLowerCase();
+        const filtered = state.rooms.filter((r) => {
+            if (!q) return true;
+            return (r.title + ' ' + r.category + ' ' + (r.host?.display_name || '') + ' ' + (r.host?.username || '')).toLowerCase().includes(q);
+        });
+
+        if (!filtered.length) {
+            grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Belum ada siaran live di kategori ini. Klik <strong>Mulai Siaran Live</strong> untuk menjadi yang pertama!</div>`;
+            return;
+        }
+
+        grid.innerHTML = filtered.map((r) => {
+            const thumb = r.thumbnail || 'assets/img/live_music.jpg';
+            const fb = fallbackThumb(thumb);
+            return `
+            <article class="live-card" data-room-id="${r.id}">
+                <div class="live-thumb">
+                    <img src="${esc(thumb)}" alt="${esc(r.title)}" onerror="this.onerror=null;this.src='${fb}';">
+                    <div class="live-thumb-overlay">
+                        <div class="live-badges">
+                            <span class="badge-live">LIVE</span>
+                            <span class="badge-viewers">👁 ${formatNum(r.viewers)}</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <span class="tag-pill" style="background:rgba(11,13,17,0.75);color:#fff;">${esc(r.category)}</span>
+                            <span class="badge-viewers" style="color:var(--accent-gold);">🪙 ${formatNum(r.total_gifts)}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="live-card-body">
+                    ${renderAvatarHtml(r.host)}
+                    <div style="min-width:0;flex:1;">
+                        <div class="live-card-title">${esc(r.title)}</div>
+                        <div class="live-card-meta">
+                            <span>${esc(r.host?.display_name || 'Kreator')}</span>
+                            ${r.host?.verified ? '<span class="verified-badge">✓</span>' : ''}
+                            <span>• @${esc(r.host?.username || '')}</span>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        `;
+        }).join('');
+
+        grid.querySelectorAll('.live-card').forEach((card) => {
+            card.addEventListener('click', () => enterLiveRoom(Number(card.dataset.roomId)));
+        });
+    }
+
+    async function enterLiveRoom(roomId) {
+        state.activeRoomId = roomId;
+        state.lastLiveMsgId = 0;
+        $('liveListContainer').style.display = 'none';
+        $('liveRoomTheater').style.display = 'block';
+        $('liveChatMessages').innerHTML = '';
+        $('giftBannerOverlay').innerHTML = '';
+
+        await loadGiftsCatalog();
+        renderQuickGiftBar();
+        await pollLiveRoom(true);
+        startLivePolling();
+    }
+
+    function leaveLiveRoom() {
+        stopLivePolling();
+        stopCamera();
+        state.activeRoomId = null;
+        state.activeRoom = null;
+        $('liveRoomTheater').style.display = 'none';
+        $('liveListContainer').style.display = 'block';
+        loadLiveRooms();
+    }
+
+    function startLivePolling() {
+        stopLivePolling();
+        const ms = (window.LIVEGO_CONFIG && window.LIVEGO_CONFIG.POLL_INTERVAL_MS) || 3000;
+        state.livePollTimer = setInterval(() => pollLiveRoom(false), ms);
+    }
+
+    function stopLivePolling() {
+        if (state.livePollTimer) {
+            clearInterval(state.livePollTimer);
+            state.livePollTimer = null;
+        }
+    }
+
+    async function pollLiveRoom(isInitial) {
+        if (!state.activeRoomId) return;
+        try {
+            const data = await api('live_detail', {
+                params: { room_id: state.activeRoomId, since_id: state.lastLiveMsgId }
+            });
+            const room = data.room;
+            state.activeRoom = room;
+
+            const thumbUrl = room.thumbnail || 'assets/img/live_music.jpg';
+            const stageImg = $('stageThumb');
+            stageImg.onerror = () => { stageImg.onerror = null; stageImg.src = fallbackThumb(thumbUrl); };
+            stageImg.src = thumbUrl;
+            $('stageTitle').textContent = room.title;
+            $('stageCategory').textContent = `Kategori: ${room.category} • Dimulai ${room.started_at}`;
+            $('stageViewers').textContent = `👁 ${formatNum(room.viewers)}`;
+            $('stageTotalGifts').textContent = `🪙 ${formatNum(room.total_gifts)}`;
+
+            if (room.host) {
+                $('stageHostAvatar').outerHTML = renderAvatarHtml(room.host, 'avatar-sm').replace('<div ', '<div id="stageHostAvatar" ');
+                $('stageHostName').innerHTML = `${esc(room.host.display_name)} ${room.host.verified ? '<span class="verified-badge">✓</span>' : ''}`;
+                $('stageHostSub').textContent = `@${room.host.username} • ${formatNum(room.host.followers_count)} pengikut`;
+                const isMe = state.user && state.user.id === room.host.id;
+                $('stageFollowBtn').style.display = isMe ? 'none' : 'inline-flex';
+                $('stageFollowBtn').textContent = room.host.is_following ? 'Mengikuti' : 'Ikuti';
+                $('stageFollowBtn').className = room.host.is_following ? 'btn btn-secondary btn-sm' : 'btn btn-primary btn-sm';
+                $('btnEndMyLive').style.display = isMe ? 'inline-flex' : 'none';
+                $('btnToggleCamera').style.display = isMe ? 'inline-flex' : 'none';
+            }
+
+            const msgs = data.messages || [];
+            if (msgs.length) {
+                appendLiveMessages(msgs, !isInitial);
+                state.lastLiveMsgId = msgs[msgs.length - 1].id;
+            }
+        } catch (e) {
+            if (isInitial) {
+                toast('Gagal masuk ruang live: ' + e.message, 'error');
+                leaveLiveRoom();
+            }
+        }
+    }
+
+    function appendLiveMessages(msgs, triggerEffects) {
+        const wrap = $('liveChatMessages');
+        msgs.forEach((m) => {
+            const el = document.createElement('div');
+            if (m.type === 'system') {
+                el.className = 'chat-msg-system';
+                el.textContent = m.content;
+            } else if (m.type === 'gift') {
+                el.className = 'chat-msg chat-msg-gift';
+                el.innerHTML = `
+                    ${renderAvatarHtml(m.user, 'avatar-sm')}
+                    <div style="min-width:0;flex:1;">
+                        <span class="chat-author" style="color:var(--accent-gold);" data-uid="${m.user?.id || ''}">${esc(m.user?.display_name || 'User')}</span>
+                        <span>${esc(m.gift?.icon || '🎁')} ${esc(m.content)}</span>
+                    </div>
+                `;
+                if (triggerEffects && m.gift && !state.shownGiftMsgIds.has(m.id)) {
+                    state.shownGiftMsgIds.add(m.id);
+                    showGiftBanner(m.user?.display_name || 'Penonton', m.gift);
+                    spawnFloatingEmoji(m.gift.icon || '🎁', m.gift.effect === 'mega' ? 10 : 5);
+                }
+            } else {
+                el.className = 'chat-msg';
+                el.innerHTML = `
+                    ${renderAvatarHtml(m.user, 'avatar-sm')}
+                    <div style="min-width:0;flex:1;">
+                        <span class="chat-author" data-uid="${m.user?.id || ''}">${esc(m.user?.display_name || 'User')}</span>
+                        ${m.user?.verified ? '<span class="verified-badge">✓</span> ' : ''}
+                        <span style="color:var(--text-primary);word-break:break-word;">${esc(m.content)}</span>
+                    </div>
+                `;
+            }
+            el.querySelectorAll('.chat-author[data-uid]').forEach((a) => {
+                a.addEventListener('click', () => {
+                    if (a.dataset.uid) openPublicProfile(Number(a.dataset.uid));
+                });
+            });
+            wrap.appendChild(el);
+        });
+        wrap.scrollTop = wrap.scrollHeight;
+    }
+
+    function showGiftBanner(senderName, gift) {
+        const overlay = $('giftBannerOverlay');
+        const b = document.createElement('div');
+        b.className = 'gift-banner';
+        b.innerHTML = `
+            <span class="gift-banner-icon">${esc(gift.icon)}</span>
+            <div>
+                <div style="font-weight:700;font-size:13px;color:var(--accent-gold);">${esc(senderName)}</div>
+                <div style="font-size:12px;">Mengirim <strong>${esc(gift.name)} x${gift.qty || 1}</strong> (${formatNum(gift.total_coins)} Koin)</div>
+            </div>
+        `;
+        overlay.appendChild(b);
+        setTimeout(() => b.remove(), 4200);
+    }
+
+    function spawnFloatingEmoji(emoji, count = 4) {
+        const layer = $('floatingFxLayer');
+        if (!layer) return;
+        for (let i = 0; i < count; i++) {
+            setTimeout(() => {
+                const span = document.createElement('span');
+                span.className = 'floating-emoji';
+                span.textContent = emoji;
+                span.style.left = (15 + Math.random() * 70) + '%';
+                layer.appendChild(span);
+                setTimeout(() => span.remove(), 2700);
+            }, i * 160);
+        }
+    }
+
+    function renderQuickGiftBar() {
+        const bar = $('quickGiftBar');
+        const quickIds = ['koin_emas', 'mawar', 'kucing_gemoy', 'kopi_santai', 'panda_imut', 'singa_emas', 'naga_langit'];
+        const quickGifts = state.gifts.filter((g) => quickIds.includes(g.id));
+        bar.innerHTML = `<span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">Sawer Cepat:</span>` +
+            quickGifts.map((g) => `
+                <button type="button" class="quick-gift-btn" data-gift-id="${g.id}">
+                    <span>${g.icon}</span>
+                    <span>${esc(g.name)}</span>
+                    <span class="quick-gift-price">🪙${g.price}</span>
+                </button>
+            `).join('');
+
+        bar.querySelectorAll('.quick-gift-btn').forEach((btn) => {
+            btn.addEventListener('click', () => quickSendGift(btn.dataset.giftId));
+        });
+    }
+
+    async function quickSendGift(giftId) {
+        if (!requireLogin('Masuk untuk mengirim Gift Saweran.')) return;
+        if (!state.activeRoom) return;
+        try {
+            const res = await api('gift_send', {
+                method: 'POST',
+                body: {
+                    gift_id: giftId,
+                    qty: 1,
+                    target_user_id: state.activeRoom.host_id,
+                    room_id: state.activeRoom.id
+                }
+            });
+            state.user.coins = res.balance;
+            updateAuthUI();
+            if (res.live_message && res.live_message.id) state.shownGiftMsgIds.add(res.live_message.id);
+            showGiftBanner(state.user.display_name, res.gift);
+            spawnFloatingEmoji(res.gift.icon, res.gift.effect === 'mega' ? 10 : 5);
+            toast(res.message, 'gold');
+            pollLiveRoom(false);
+        } catch (e) {
+            toast(e.message, 'error');
+            if (e.status === 402) switchView('deposit');
+        }
+    }
+
+    async function toggleCamera() {
+        const video = $('stageCameraVideo');
+        const img = $('stageThumb');
+        if (state.cameraStream) {
+            stopCamera();
+            return;
+        }
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            state.cameraStream = stream;
+            video.srcObject = stream;
+            video.style.display = 'block';
+            img.style.display = 'none';
+            $('btnToggleCamera').textContent = '📷 Matikan Kamera';
+            toast('Kamera live aktif!');
+        } catch (e) {
+            toast('Tidak dapat mengakses kamera perangkat: ' + e.message, 'error');
+        }
+    }
+
+    function stopCamera() {
+        if (state.cameraStream) {
+            state.cameraStream.getTracks().forEach((t) => t.stop());
+            state.cameraStream = null;
+        }
+        if ($('stageCameraVideo')) $('stageCameraVideo').style.display = 'none';
+        if ($('stageThumb')) $('stageThumb').style.display = 'block';
+        if ($('btnToggleCamera')) $('btnToggleCamera').textContent = '📷 Aktifkan Kamera';
+    }
+
+    // --- CREATORS / ARTISTS ---
+    async function loadCreators() {
+        try {
+            const q = ($('creatorSearchInput')?.value || '').trim();
+            const data = await api('creators', {
+                params: { category: state.creatorCategory, q }
+            });
+            state.creators = data.creators || [];
+            renderCreatorsGrid();
+        } catch (e) {
+            toast('Gagal memuat kreator: ' + e.message, 'error');
+        }
+    }
+
+    function renderCreatorsGrid() {
+        const grid = $('creatorsGrid');
+        if (!state.creators.length) {
+            grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Kreator tidak ditemukan.</div>`;
+            return;
+        }
+        grid.innerHTML = state.creators.map((c) => `
+            <div class="creator-card">
+                <div class="creator-top">
+                    <div style="cursor:pointer;" class="open-profile-trigger" data-uid="${c.id}">
+                        ${renderAvatarHtml(c, 'avatar-lg')}
+                    </div>
+                    <div style="min-width:0;flex:1;">
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                            <strong style="font-size:15px;cursor:pointer;" class="open-profile-trigger" data-uid="${c.id}">${esc(c.display_name)}</strong>
+                            ${c.verified ? '<span class="verified-badge">✓</span>' : ''}
+                            ${c.is_live ? '<span class="badge-live" style="padding:2px 6px;font-size:10px;">LIVE</span>' : ''}
+                        </div>
+                        <div style="font-size:12px;color:var(--text-secondary);">@${esc(c.username)} • ${esc(c.category)}</div>
+                        <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">📍 ${esc(c.location || 'Indonesia')}</div>
+                    </div>
+                </div>
+                <p style="font-size:13px;color:var(--text-secondary);min-height:38px;">${esc(c.bio || 'Kreator aktif di LIVEGO.')}</p>
+                <div class="creator-stats">
+                    <div>
+                        <div class="stat-val">${formatNum(c.followers_count)}</div>
+                        <div class="stat-lbl">Pengikut</div>
+                    </div>
+                    <div>
+                        <div class="stat-val" style="color:var(--accent-gold);">${formatNum(c.earned_coins)}</div>
+                        <div class="stat-lbl">Koin Sawer</div>
+                    </div>
+                    <div>
+                        <div class="stat-val">${c.is_live ? formatNum(c.live_viewers) : '—'}</div>
+                        <div class="stat-lbl">Penonton</div>
+                    </div>
+                </div>
+                <div class="creator-actions">
+                    ${c.is_live ? `<button class="btn btn-primary btn-sm watch-live-btn" data-room-id="${c.live_room_id}" style="flex:1;">📺 Tonton Live</button>` : ''}
+                    <button class="btn ${c.is_following ? 'btn-secondary' : 'btn-primary'} btn-sm follow-btn" data-uid="${c.id}" style="${c.is_live ? '' : 'flex:1;'}">
+                        ${c.is_following ? 'Mengikuti' : '+ Ikuti'}
+                    </button>
+                    <button class="btn btn-secondary btn-sm dm-btn" data-uid="${c.id}" title="Chat Pribadi">💬</button>
+                    <button class="btn btn-gold btn-sm gift-btn" data-uid="${c.id}" data-name="${esc(c.display_name)}" title="Kirim Gift">🎁</button>
+                </div>
+            </div>
+        `).join('');
+
+        grid.querySelectorAll('.open-profile-trigger').forEach((el) => {
+            el.addEventListener('click', () => openPublicProfile(Number(el.dataset.uid)));
+        });
+        grid.querySelectorAll('.watch-live-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                switchView('live');
+                enterLiveRoom(Number(btn.dataset.roomId));
+            });
+        });
+        grid.querySelectorAll('.follow-btn').forEach((btn) => {
+            btn.addEventListener('click', () => toggleFollow(Number(btn.dataset.uid), loadCreators));
+        });
+        grid.querySelectorAll('.dm-btn').forEach((btn) => {
+            btn.addEventListener('click', () => startDmWith(Number(btn.dataset.uid)));
+        });
+        grid.querySelectorAll('.gift-btn').forEach((btn) => {
+            btn.addEventListener('click', () => openGiftModal(Number(btn.dataset.uid), btn.dataset.name, 0));
+        });
+    }
+
+    async function toggleFollow(targetUserId, onDone) {
+        if (!requireLogin('Masuk untuk mengikuti kreator.')) return;
+        try {
+            const res = await api('follow_toggle', { method: 'POST', body: { target_user_id: targetUserId } });
+            toast(res.is_following ? 'Berhasil mengikuti!' : 'Berhenti mengikuti.');
+            if (onDone) onDone(res);
+        } catch (e) {
+            toast(e.message, 'error');
+        }
+    }
+
+    // --- STATUS & KOMENTAR PEMILIK AKUN ---
+    async function loadStatuses() {
+        try {
+            const data = await api('statuses_list');
+            state.statuses = data.statuses || [];
+            renderStatusesFeed();
+        } catch (e) {
+            toast('Gagal memuat status: ' + e.message, 'error');
+        }
+    }
+
+    function renderStatusesFeed() {
+        const feed = $('statusesFeed');
+        if (!state.statuses.length) {
+            feed.innerHTML = `<div class="empty-state">Belum ada status kreator. Buat status pertamamu di atas!</div>`;
+            return;
+        }
+        feed.innerHTML = state.statuses.map((st) => `
+            <article class="status-card" data-status-id="${st.id}">
+                <div class="status-header">
+                    <div style="display:flex;align-items:center;gap:11px;cursor:pointer;" class="open-profile-trigger" data-uid="${st.user.id}">
+                        ${renderAvatarHtml(st.user)}
+                        <div>
+                            <div style="font-weight:700;font-size:14.5px;">
+                                ${esc(st.user.display_name)}
+                                ${st.user.verified ? '<span class="verified-badge">✓</span>' : ''}
+                                ${st.user.role === 'creator' ? '<span class="tag-pill" style="margin-left:4px;font-size:10.5px;">Kreator</span>' : ''}
+                            </div>
+                            <div style="font-size:12px;color:var(--text-secondary);">@${esc(st.user.username)} • ${esc(st.created_at)}</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-ghost btn-sm gift-status-btn" data-uid="${st.user.id}" data-name="${esc(st.user.display_name)}">🎁 Sawer</button>
+                </div>
+
+                <div class="status-tags">
+                    ${st.mood ? `<span class="tag-pill">${esc(st.mood)}</span>` : ''}
+                    <span class="tag-pill">#${esc(st.tag || 'Umum')}</span>
+                </div>
+
+                <div class="status-body">${esc(st.content)}</div>
+
+                <div class="status-actions">
+                    <button class="btn btn-secondary btn-sm like-status-btn" data-id="${st.id}" style="${st.liked_by_me ? 'color:var(--accent-live);' : ''}">
+                        ${st.liked_by_me ? '❤️' : '🤍'} <span>${st.likes_count} Suka</span>
+                    </button>
+                    <span style="font-size:12.5px;color:var(--text-secondary);">💬 ${st.comments.length} Komentar</span>
+                </div>
+
+                <div class="comments-box">
+                    ${st.comments.map((c) => `
+                        <div class="comment-item">
+                            ${renderAvatarHtml(c.user, 'avatar-sm')}
+                            <div style="min-width:0;flex:1;">
+                                <div style="font-size:12.5px;">
+                                    <strong style="cursor:pointer;" class="open-profile-trigger" data-uid="${c.user?.id || ''}">${esc(c.user?.display_name || 'Pengguna')}</strong>
+                                    ${c.user?.verified ? '<span class="verified-badge">✓</span>' : ''}
+                                    <span style="color:var(--text-muted);font-size:11px;margin-left:6px;">${esc(c.created_at)}</span>
+                                </div>
+                                <div style="font-size:13.5px;margin-top:2px;">${esc(c.content)}</div>
+                            </div>
+                        </div>
+                    `).join('')}
+
+                    <form class="comment-form" data-status-id="${st.id}">
+                        <input type="text" placeholder="Tulis komentar untuk status ${esc(st.user.display_name)}..." required>
+                        <button type="submit" class="btn btn-primary btn-sm">Komentar</button>
+                    </form>
+                </div>
+            </article>
+        `).join('');
+
+        feed.querySelectorAll('.open-profile-trigger').forEach((el) => {
+            el.addEventListener('click', () => {
+                if (el.dataset.uid) openPublicProfile(Number(el.dataset.uid));
+            });
+        });
+        feed.querySelectorAll('.gift-status-btn').forEach((btn) => {
+            btn.addEventListener('click', () => openGiftModal(Number(btn.dataset.uid), btn.dataset.name, 0));
+        });
+        feed.querySelectorAll('.like-status-btn').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+                if (!requireLogin('Masuk untuk menyukai status.')) return;
+                try {
+                    await api('status_like', { method: 'POST', body: { status_id: Number(btn.dataset.id) } });
+                    loadStatuses();
+                } catch (e) {
+                    toast(e.message, 'error');
+                }
+            });
+        });
+        feed.querySelectorAll('.comment-form').forEach((form) => {
+            form.addEventListener('submit', async (ev) => {
+                ev.preventDefault();
+                if (!requireLogin('Masuk untuk menulis komentar pada status.')) return;
+                const input = form.querySelector('input');
+                const content = input.value.trim();
+                if (!content) return;
+                try {
+                    await api('status_comment_add', {
+                        method: 'POST',
+                        body: { status_id: Number(form.dataset.statusId), content }
+                    });
+                    input.value = '';
+                    toast('Komentar berhasil dikirim!');
+                    loadStatuses();
+                } catch (e) {
+                    toast(e.message, 'error');
+                }
+            });
+        });
+    }
+
+    // --- DIRECT MESSAGES (CHAT ANTAR PROFIL) ---
+    async function loadDmView() {
+        if (!state.user) {
+            $('dmConversationsList').innerHTML = `<div class="empty-state">Silakan <strong>Masuk / Daftar</strong> untuk menggunakan Chat Antar Profil.</div>`;
+            $('dmMessagesList').innerHTML = `<div class="empty-state"><button class="btn btn-primary" id="dmLoginCta">Masuk Sekarang</button></div>`;
+            const cta = $('dmLoginCta');
+            if (cta) cta.addEventListener('click', () => openModal('authModal'));
+            $('dmSendForm').style.display = 'none';
+            return;
+        }
+        try {
+            const [convRes, usersRes] = await Promise.all([api('dm_conversations'), api('users')]);
+            state.dmConversations = convRes.conversations || [];
+            state.allUsersCache = (usersRes.users || []).filter((u) => u.id !== state.user.id);
+            renderDmSidebar();
+            if (state.activeDmUserId) {
+                await loadDmThread(state.activeDmUserId);
+            }
+            startDmPolling();
+        } catch (e) {
+            toast('Gagal memuat pesan: ' + e.message, 'error');
+        }
+    }
+
+    function renderDmSidebar() {
+        const q = ($('dmUserSearch')?.value || '').trim().toLowerCase();
+        const box = $('dmConversationsList');
+
+        if (q) {
+            const matches = state.allUsersCache.filter((u) =>
+                (u.display_name + ' ' + u.username).toLowerCase().includes(q)
+            );
+            if (!matches.length) {
+                box.innerHTML = `<div class="empty-state" style="padding:20px;">Akun tidak ditemukan.</div>`;
+                return;
+            }
+            box.innerHTML = matches.map((u) => `
+                <div class="dm-thread-item ${state.activeDmUserId === u.id ? 'active' : ''}" data-uid="${u.id}">
+                    ${renderAvatarHtml(u)}
+                    <div style="min-width:0;flex:1;">
+                        <div style="font-weight:700;font-size:13.5px;">${esc(u.display_name)}</div>
+                        <div style="font-size:12px;color:var(--text-secondary);">@${esc(u.username)} • Mulai chat</div>
+                    </div>
+                </div>
+            `).join('');
+        } else {
+            const existingIds = new Set(state.dmConversations.map((c) => c.user.id));
+            const suggestions = state.allUsersCache.filter((u) => !existingIds.has(u.id)).slice(0, 4);
+
+            let html = state.dmConversations.map((c) => `
+                <div class="dm-thread-item ${state.activeDmUserId === c.user.id ? 'active' : ''}" data-uid="${c.user.id}">
+                    ${renderAvatarHtml(c.user)}
+                    <div style="min-width:0;flex:1;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                            <strong style="font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.user.display_name)}</strong>
+                            ${c.unread > 0 ? `<span class="nav-badge">${c.unread}</span>` : ''}
+                        </div>
+                        <div style="font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.last_message)}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            if (suggestions.length) {
+                html += `<div style="padding:10px 14px 4px;font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;">Akun Lainnya</div>`;
+                html += suggestions.map((u) => `
+                    <div class="dm-thread-item" data-uid="${u.id}">
+                        ${renderAvatarHtml(u, 'avatar-sm')}
+                        <div style="min-width:0;flex:1;">
+                            <div style="font-weight:600;font-size:13px;">${esc(u.display_name)}</div>
+                            <div style="font-size:11.5px;color:var(--text-muted);">@${esc(u.username)}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            box.innerHTML = html || `<div class="empty-state" style="padding:20px;">Belum ada percakapan.</div>`;
+        }
+
+        box.querySelectorAll('.dm-thread-item').forEach((item) => {
+            item.addEventListener('click', () => loadDmThread(Number(item.dataset.uid)));
+        });
+    }
+
+    async function loadDmThread(withUserId) {
+        state.activeDmUserId = withUserId;
+        renderDmSidebar();
+        try {
+            const data = await api('dm_messages', { params: { with_user_id: withUserId } });
+            const other = data.with_user;
+            $('dmChatHeader').innerHTML = `
+                <div style="display:flex;align-items:center;gap:10px;cursor:pointer;" id="dmHeaderProfileBtn">
+                    ${renderAvatarHtml(other, 'avatar-sm')}
+                    <div>
+                        <div style="font-weight:700;font-size:14px;">${esc(other.display_name)} ${other.verified ? '<span class="verified-badge">✓</span>' : ''}</div>
+                        <div style="font-size:11.5px;color:var(--text-secondary);">@${esc(other.username)}</div>
+                    </div>
+                </div>
+                <button class="btn btn-gold btn-sm" id="dmHeaderGiftBtn">🎁 Kirim Gift</button>
+            `;
+            $('dmHeaderProfileBtn').addEventListener('click', () => openPublicProfile(other.id));
+            $('dmHeaderGiftBtn').addEventListener('click', () => openGiftModal(other.id, other.display_name, 0));
+
+            const list = $('dmMessagesList');
+            const msgs = data.messages || [];
+            if (!msgs.length) {
+                list.innerHTML = `<div class="empty-state">Belum ada pesan dengan ${esc(other.display_name)}. Sapa sekarang!</div>`;
+            } else {
+                list.innerHTML = msgs.map((m) => {
+                    const isOut = Number(m.from_id) === Number(state.user.id);
+                    return `
+                        <div class="dm-bubble ${isOut ? 'dm-bubble-out' : 'dm-bubble-in'}">
+                            <div>${esc(m.content)}</div>
+                            <span class="dm-time">${esc(m.created_at)}</span>
+                        </div>
+                    `;
+                }).join('');
+                list.scrollTop = list.scrollHeight;
+            }
+            $('dmSendForm').style.display = 'flex';
+        } catch (e) {
+            toast('Gagal membuka obrolan: ' + e.message, 'error');
+        }
+    }
+
+    function startDmPolling() {
+        stopDmPolling();
+        state.dmPollTimer = setInterval(() => {
+            if (state.activeView === 'messages' && state.user && state.activeDmUserId) {
+                loadDmThread(state.activeDmUserId);
+            }
+        }, 4000);
+    }
+
+    function stopDmPolling() {
+        if (state.dmPollTimer) {
+            clearInterval(state.dmPollTimer);
+            state.dmPollTimer = null;
+        }
+    }
+
+    function startDmWith(userId) {
+        if (!requireLogin('Masuk untuk mengirim pesan pribadi.')) return;
+        if (state.user && state.user.id === userId) {
+            toast('Ini adalah akun kamu sendiri.', 'error');
+            return;
+        }
+        state.activeDmUserId = userId;
+        closeModal('publicProfileModal');
+        switchView('messages');
+    }
+
+    // --- GIFT MODAL ---
+    async function loadGiftsCatalog() {
+        if (state.gifts.length) return;
+        const data = await api('gift_catalog');
+        state.gifts = data.gifts || [];
+    }
+
+    async function openGiftModal(targetUserId, targetName, roomId = 0) {
+        if (!requireLogin('Masuk untuk mengirim Gift Coin, Binatang, atau Saweran.')) return;
+        await loadGiftsCatalog();
+        state.giftTargetUserId = targetUserId;
+        state.giftTargetName = targetName;
+        state.giftRoomId = roomId;
+        state.giftQty = 1;
+        state.selectedGiftId = state.gifts[0]?.id || null;
+
+        $('giftTargetLabel').textContent = `Penerima: ${targetName}`;
+        $('giftNoteInput').value = '';
+        document.querySelectorAll('.gift-qty-btn').forEach((b) => b.classList.toggle('active', b.dataset.qty === '1'));
+        updateAuthUI();
+        renderGiftGrid();
+        openModal('giftModal');
+    }
+
+    function renderGiftGrid() {
+        const grid = $('giftCatalogGrid');
+        const items = state.gifts.filter((g) => {
+            if (state.giftCategory === 'all') return true;
+            if (state.giftCategory === 'saweran') return g.category === 'saweran' || g.category === 'coin';
+            return g.category === state.giftCategory;
+        });
+
+        grid.innerHTML = items.map((g) => `
+            <div class="gift-item ${state.selectedGiftId === g.id ? 'selected' : ''}" data-gid="${g.id}">
+                <div class="gift-item-icon">${g.icon}</div>
+                <div class="gift-item-name">${esc(g.name)}</div>
+                <div class="gift-item-price">🪙 ${formatNum(g.price)}</div>
+            </div>
+        `).join('');
+
+        grid.querySelectorAll('.gift-item').forEach((el) => {
+            el.addEventListener('click', () => {
+                state.selectedGiftId = el.dataset.gid;
+                renderGiftGrid();
+            });
+        });
+
+        const sel = state.gifts.find((g) => g.id === state.selectedGiftId);
+        if (sel) {
+            const total = sel.price * state.giftQty;
+            $('giftTotalCostLabel').textContent = `${sel.icon} ${sel.name} x${state.giftQty} = 🪙 ${formatNum(total)} Koin`;
+        } else {
+            $('giftTotalCostLabel').textContent = 'Pilih gift terlebih dahulu';
+        }
+    }
+
+    // --- DEPOSIT KOIN ---
+    async function loadDepositView() {
+        try {
+            if (!state.depositPackages.length) {
+                const data = await api('deposit_packages');
+                state.depositPackages = data.packages || [];
+                state.paymentMethods = data.methods || [];
+            }
+            renderDepositOptions();
+            if (state.user) {
+                const txData = await api('transactions');
+                renderTransactions(txData.transactions || []);
+            } else {
+                $('depositTxList').innerHTML = `<div class="empty-state" style="padding:20px;">Silakan masuk akun untuk melihat riwayat transaksi.</div>`;
+            }
+        } catch (e) {
+            toast('Gagal memuat paket deposit: ' + e.message, 'error');
+        }
+    }
+
+    function renderDepositOptions() {
+        const pkgGrid = $('depositPackagesGrid');
+        pkgGrid.innerHTML = state.depositPackages.map((p) => `
+            <div class="pkg-card ${state.selectedPackageId === p.id ? 'selected' : ''}" data-pid="${p.id}">
+                <span class="tag-pill" style="align-self:flex-start;">${esc(p.label)}</span>
+                <div class="pkg-coins">🪙 ${formatNum(p.coins)}</div>
+                <div class="pkg-bonus">${p.bonus > 0 ? `+ Bonus ${formatNum(p.bonus)} Koin` : 'Paket Dasar'}</div>
+                <div class="pkg-price">${formatIdr(p.price_idr)}</div>
+            </div>
+        `).join('');
+
+        pkgGrid.querySelectorAll('.pkg-card').forEach((c) => {
+            c.addEventListener('click', () => {
+                state.selectedPackageId = c.dataset.pid;
+                renderDepositOptions();
+            });
+        });
+
+        const mGrid = $('paymentMethodsGrid');
+        mGrid.innerHTML = state.paymentMethods.map((m) => `
+            <div class="method-card ${state.selectedMethodId === m.id ? 'selected' : ''}" data-mid="${m.id}">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                    <strong>${esc(m.name)}</strong>
+                    <span class="tag-pill" style="font-size:10.5px;">${esc(m.type)}</span>
+                </div>
+                <div style="font-size:12px;color:var(--text-secondary);">${esc(m.desc)}</div>
+            </div>
+        `).join('');
+
+        mGrid.querySelectorAll('.method-card').forEach((c) => {
+            c.addEventListener('click', () => {
+                state.selectedMethodId = c.dataset.mid;
+                renderDepositOptions();
+            });
+        });
+
+        const selPkg = state.depositPackages.find((p) => p.id === state.selectedPackageId);
+        const selM = state.paymentMethods.find((m) => m.id === state.selectedMethodId);
+        if (selPkg && selM) {
+            $('depositSummaryText').textContent = `${formatNum(selPkg.coins + selPkg.bonus)} Koin (${formatIdr(selPkg.price_idr)}) via ${selM.name}`;
+        }
+    }
+
+    function renderTransactions(txs) {
+        const box = $('depositTxList');
+        if (!txs.length) {
+            box.innerHTML = `<div class="empty-state" style="padding:20px;">Belum ada transaksi.</div>`;
+            return;
+        }
+        box.innerHTML = txs.map((t) => {
+            const positive = Number(t.amount_coins) >= 0;
+            return `
+                <div class="tx-item">
+                    <div>
+                        <div style="font-weight:700;font-size:13.5px;">${esc(t.note)}</div>
+                        <div style="font-size:12px;color:var(--text-secondary);">${esc(t.invoice)} • ${esc(t.method)} • ${esc(t.created_at)}</div>
+                    </div>
+                    <div style="text-align:right;font-weight:700;color:${positive ? 'var(--accent-emerald)' : 'var(--accent-live)'};">
+                        ${positive ? '+' : ''}${formatNum(t.amount_coins)} 🪙
+                        ${t.amount_idr ? `<div style="font-size:11.5px;color:var(--text-muted);">${formatIdr(t.amount_idr)}</div>` : ''}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // --- PROFILE VIEW & PUBLIC PROFILE MODAL ---
+    function renderProfileView() {
+        const guestBox = $('profileGuestBox');
+        const authBox = $('profileAuthContent');
+        const logoutBtn = $('btnLogoutProfile');
+        if (!guestBox || !authBox) return;
+
+        if (!state.user) {
+            guestBox.style.display = 'block';
+            authBox.style.display = 'none';
+            logoutBtn.style.display = 'none';
+            return;
+        }
+
+        guestBox.style.display = 'none';
+        authBox.style.display = 'grid';
+        logoutBtn.style.display = 'inline-flex';
+
+        const u = state.user;
+        $('myProfileAvatar').outerHTML = renderAvatarHtml(u, 'avatar-lg').replace('<div ', '<div id="myProfileAvatar" ');
+        $('myProfileName').textContent = u.display_name;
+        $('myProfileHandle').textContent = `@${u.username} • ${u.email || ''}`;
+        $('myProfileRoleBadge').textContent = u.role === 'creator' ? '🌟 Kreator / Artis' : '👤 Penonton';
+        $('myProfileCoinsBadge').textContent = `🪙 ${formatNum(u.coins || 0)} Koin`;
+        $('myProfileEarnedBadge').textContent = `💎 ${formatNum(u.earned_coins || 0)} Saweran`;
+
+        $('profDisplayName').value = u.display_name || '';
+        $('profBio').value = u.bio || '';
+        $('profRole').value = u.role || 'viewer';
+        $('profCategory').value = u.category || 'Hiburan';
+        $('profLocation').value = u.location || 'Indonesia';
+        $('apiEndpointInput').value = state.apiUrl;
+
+        $('myStatFollowers').textContent = formatNum(u.followers_count || 0);
+        $('myStatFollowing').textContent = formatNum(u.following_count || 0);
+        $('myStatCoins').textContent = formatNum(u.coins || 0);
+    }
+
+    async function openPublicProfile(userId) {
+        try {
+            const [pData, sData] = await Promise.all([
+                api('profile_get', { params: { user_id: userId } }),
+                api('statuses_list', { params: { user_id: userId } })
+            ]);
+            const p = pData.profile;
+            const liveRoom = pData.live_room;
+            const statuses = sData.statuses || [];
+            const isMe = state.user && state.user.id === p.id;
+
+            $('publicProfileBody').innerHTML = `
+                <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap;">
+                    ${renderAvatarHtml(p, 'avatar-xl')}
+                    <div style="flex:1;min-width:200px;">
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <h3 style="font-size:20px;">${esc(p.display_name)}</h3>
+                            ${p.verified ? '<span class="verified-badge">✓</span>' : ''}
+                            ${liveRoom ? '<span class="badge-live">SEDANG LIVE</span>' : ''}
+                        </div>
+                        <div style="font-size:13px;color:var(--text-secondary);">@${esc(p.username)} • ${esc(p.category)} • 📍 ${esc(p.location)}</div>
+                        <p style="margin-top:8px;font-size:13.5px;">${esc(p.bio || 'Belum ada bio.')}</p>
+                    </div>
+                </div>
+                <div class="creator-stats" style="margin-bottom:16px;">
+                    <div><div class="stat-val">${formatNum(p.followers_count)}</div><div class="stat-lbl">Pengikut</div></div>
+                    <div><div class="stat-val">${formatNum(p.following_count)}</div><div class="stat-lbl">Mengikuti</div></div>
+                    <div><div class="stat-val" style="color:var(--accent-gold);">${formatNum(p.earned_coins)}</div><div class="stat-lbl">Total Saweran</div></div>
+                </div>
+                ${!isMe ? `
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;">
+                        ${liveRoom ? `<button class="btn btn-primary btn-sm" id="pubWatchLiveBtn">📺 Tonton Live</button>` : ''}
+                        <button class="btn ${p.is_following ? 'btn-secondary' : 'btn-primary'} btn-sm" id="pubFollowBtn">${p.is_following ? 'Mengikuti' : '+ Ikuti'}</button>
+                        <button class="btn btn-secondary btn-sm" id="pubDmBtn">💬 Chat Pribadi</button>
+                        <button class="btn btn-gold btn-sm" id="pubGiftBtn">🎁 Kirim Gift</button>
+                    </div>
+                ` : ''}
+                <h4 style="margin-bottom:10px;font-size:14px;">Status Terbaru (${statuses.length})</h4>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                    ${statuses.length ? statuses.slice(0, 4).map((st) => `
+                        <div style="background:var(--bg-elevated);padding:12px;border-radius:var(--radius-md);">
+                            <div style="font-size:12px;color:var(--text-secondary);margin-bottom:4px;">${esc(st.mood || '')} • ${esc(st.created_at)}</div>
+                            <div style="font-size:13.5px;">${esc(st.content)}</div>
+                            <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">❤️ ${st.likes_count} Suka • 💬 ${st.comments.length} Komentar</div>
+                        </div>
+                    `).join('') : '<div style="color:var(--text-muted);font-size:13px;">Belum ada status.</div>'}
+                </div>
+            `;
+
+            if ($('pubWatchLiveBtn') && liveRoom) {
+                $('pubWatchLiveBtn').addEventListener('click', () => {
+                    closeModal('publicProfileModal');
+                    switchView('live');
+                    enterLiveRoom(liveRoom.id);
+                });
+            }
+            if ($('pubFollowBtn')) {
+                $('pubFollowBtn').addEventListener('click', () => toggleFollow(p.id, () => openPublicProfile(p.id)));
+            }
+            if ($('pubDmBtn')) {
+                $('pubDmBtn').addEventListener('click', () => startDmWith(p.id));
+            }
+            if ($('pubGiftBtn')) {
+                $('pubGiftBtn').addEventListener('click', () => {
+                    closeModal('publicProfileModal');
+                    openGiftModal(p.id, p.display_name, liveRoom ? liveRoom.id : 0);
+                });
+            }
+
+            openModal('publicProfileModal');
+        } catch (e) {
+            toast('Gagal memuat profil: ' + e.message, 'error');
+        }
+    }
+
+    // --- Event Bindings ---
+    function bindEvents() {
+        // Navigation
+        document.querySelectorAll('.sidebar .nav-item, .mobile-nav button').forEach((btn) => {
+            btn.addEventListener('click', () => switchView(btn.dataset.view));
+        });
+        $('brandHomeBtn').addEventListener('click', () => {
+            if (state.activeRoomId) leaveLiveRoom();
+            switchView('live');
+        });
+        $('topbarCoinBtn').addEventListener('click', () => switchView('deposit'));
+        $('topbarAuthBtn').addEventListener('click', () => {
+            if (state.user) switchView('profile');
+            else openModal('authModal');
+        });
+        $('btnProfileLoginPrompt').addEventListener('click', () => openModal('authModal'));
+        $('btnServerConfig').addEventListener('click', () => switchView('profile'));
+
+        // Global search
+        $('globalSearchInput').addEventListener('input', () => {
+            if (state.activeView === 'live') renderLiveRoomsGrid();
+            else if (state.activeView === 'creators') {
+                $('creatorSearchInput').value = $('globalSearchInput').value;
+                loadCreators();
+            }
+        });
+        $('creatorSearchInput').addEventListener('input', loadCreators);
+
+        // Modal close
+        document.querySelectorAll('[data-close]').forEach((btn) => {
+            btn.addEventListener('click', () => closeModal(btn.dataset.close));
+        });
+        document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+            backdrop.addEventListener('click', (e) => {
+                if (e.target === backdrop) backdrop.classList.remove('open');
+            });
+        });
+
+        // Auth tabs
+        $('tabLoginBtn').addEventListener('click', () => {
+            $('tabLoginBtn').classList.add('active');
+            $('tabRegisterBtn').classList.remove('active');
+            $('loginForm').style.display = 'block';
+            $('registerForm').style.display = 'none';
+        });
+        $('tabRegisterBtn').addEventListener('click', () => {
+            $('tabRegisterBtn').classList.add('active');
+            $('tabLoginBtn').classList.remove('active');
+            $('registerForm').style.display = 'block';
+            $('loginForm').style.display = 'none';
+        });
+        $('btnFillDemo').addEventListener('click', () => {
+            $('loginIdentifier').value = 'demo_user';
+            $('loginPassword').value = 'livego123';
+        });
+
+        // Login submit
+        $('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                const res = await api('login', {
+                    method: 'POST',
+                    body: {
+                        identifier: $('loginIdentifier').value.trim(),
+                        password: $('loginPassword').value
+                    }
+                });
+                setAuth(res.token, res.user);
+                closeModal('authModal');
+                toast(res.message);
+                if (state.activeView === 'messages') loadDmView();
+                if (state.activeView === 'deposit') loadDepositView();
+            } catch (err) {
+                toast(err.message, 'error');
+            }
+        });
+
+        // Register submit
+        $('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                const res = await api('register', {
+                    method: 'POST',
+                    body: {
+                        display_name: $('regDisplayName').value.trim(),
+                        username: $('regUsername').value.trim(),
+                        email: $('regEmail').value.trim(),
+                        password: $('regPassword').value,
+                        role: $('regRole').value,
+                        category: $('regCategory').value
+                    }
+                });
+                setAuth(res.token, res.user);
+                closeModal('authModal');
+                toast(res.message, 'gold');
+            } catch (err) {
+                toast(err.message, 'error');
+            }
+        });
+
+        // Logout
+        $('btnLogoutProfile').addEventListener('click', async () => {
+            try { await api('logout', { method: 'POST' }); } catch (_) {}
+            setAuth('', null);
+            toast('Berhasil keluar dari akun.');
+        });
+
+        // Category chips
+        $('liveCategoryChips').querySelectorAll('.chip').forEach((chip) => {
+            chip.addEventListener('click', () => {
+                $('liveCategoryChips').querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+                chip.classList.add('active');
+                state.liveCategory = chip.dataset.cat;
+                loadLiveRooms();
+            });
+        });
+        $('creatorCategoryChips').querySelectorAll('.chip').forEach((chip) => {
+            chip.addEventListener('click', () => {
+                $('creatorCategoryChips').querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+                chip.classList.add('active');
+                state.creatorCategory = chip.dataset.cat;
+                loadCreators();
+            });
+        });
+
+        // Start Live
+        const openStartLive = () => {
+            if (!requireLogin('Masuk akun terlebih dahulu untuk memulai siaran LIVE.')) return;
+            openModal('startLiveModal');
+        };
+        $('btnOpenStartLive').addEventListener('click', openStartLive);
+        $('btnStartLiveHero').addEventListener('click', openStartLive);
+
+        $('startLiveForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                const res = await api('live_start', {
+                    method: 'POST',
+                    body: {
+                        title: $('startLiveTitle').value.trim(),
+                        category: $('startLiveCategory').value,
+                        thumbnail: $('startLiveThumb').value
+                    }
+                });
+                closeModal('startLiveModal');
+                toast(res.message);
+                switchView('live');
+                enterLiveRoom(res.room.id);
+            } catch (err) {
+                toast(err.message, 'error');
+            }
+        });
+
+        // Live Room controls
+        $('btnBackToLiveList').addEventListener('click', leaveLiveRoom);
+        $('btnToggleCamera').addEventListener('click', toggleCamera);
+        $('btnEndMyLive').addEventListener('click', async () => {
+            if (!state.activeRoom) return;
+            try {
+                await api('live_end', { method: 'POST', body: { room_id: state.activeRoom.id } });
+                toast('Siaran LIVE telah diakhiri.');
+                leaveLiveRoom();
+            } catch (err) {
+                toast(err.message, 'error');
+            }
+        });
+        $('stageHostPill').addEventListener('click', (e) => {
+            if (e.target.id === 'stageFollowBtn') return;
+            if (state.activeRoom?.host) openPublicProfile(state.activeRoom.host.id);
+        });
+        $('stageFollowBtn').addEventListener('click', () => {
+            if (state.activeRoom?.host) toggleFollow(state.activeRoom.host.id, () => pollLiveRoom(false));
+        });
+        $('btnSendHeart').addEventListener('click', () => spawnFloatingEmoji('❤️', 5));
+        $('btnDmHost').addEventListener('click', () => {
+            if (state.activeRoom?.host) startDmWith(state.activeRoom.host.id);
+        });
+        $('btnOpenGiftDrawer').addEventListener('click', () => {
+            if (state.activeRoom?.host) {
+                openGiftModal(state.activeRoom.host.id, state.activeRoom.host.display_name, state.activeRoom.id);
+            }
+        });
+
+        // Live Chat Send
+        $('liveChatForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!requireLogin('Masuk untuk ikut mengirim Live Chat.')) return;
+            const input = $('liveChatInput');
+            const content = input.value.trim();
+            if (!content || !state.activeRoomId) return;
+            try {
+                await api('live_chat_send', {
+                    method: 'POST',
+                    body: { room_id: state.activeRoomId, content }
+                });
+                input.value = '';
+                pollLiveRoom(false);
+            } catch (err) {
+                toast(err.message, 'error');
+            }
+        });
+
+        // Gift Modal filters & send
+        $('giftCategoryChips').querySelectorAll('.chip').forEach((chip) => {
+            chip.addEventListener('click', () => {
+                $('giftCategoryChips').querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+                chip.classList.add('active');
+                state.giftCategory = chip.dataset.gcat;
+                renderGiftGrid();
+            });
+        });
+        document.querySelectorAll('.gift-qty-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.gift-qty-btn').forEach((b) => b.classList.remove('active'));
+                btn.classList.add('active');
+                state.giftQty = Number(btn.dataset.qty);
+                renderGiftGrid();
+            });
+        });
+        $('btnGiftGoDeposit').addEventListener('click', () => {
+            closeModal('giftModal');
+            switchView('deposit');
+        });
+        $('btnSendGiftConfirm').addEventListener('click', async () => {
+            if (!state.selectedGiftId || !state.giftTargetUserId) return;
+            try {
+                const res = await api('gift_send', {
+                    method: 'POST',
+                    body: {
+                        gift_id: state.selectedGiftId,
+                        qty: state.giftQty,
+                        target_user_id: state.giftTargetUserId,
+                        room_id: state.giftRoomId,
+                        note: $('giftNoteInput').value.trim()
+                    }
+                });
+                state.user.coins = res.balance;
+                updateAuthUI();
+                closeModal('giftModal');
+                toast(res.message, 'gold');
+                if (state.giftRoomId && state.giftRoomId === state.activeRoomId) {
+                    if (res.live_message && res.live_message.id) state.shownGiftMsgIds.add(res.live_message.id);
+                    showGiftBanner(state.user.display_name, res.gift);
+                    spawnFloatingEmoji(res.gift.icon, res.gift.effect === 'mega' ? 12 : 6);
+                    pollLiveRoom(false);
+                }
+            } catch (err) {
+                toast(err.message, 'error');
+                if (err.status === 402) {
+                    closeModal('giftModal');
+                    switchView('deposit');
+                }
+            }
+        });
+
+        // Post Status
+        $('btnPostStatus').addEventListener('click', async () => {
+            if (!requireLogin('Masuk untuk mempublikasikan status baru.')) return;
+            const content = $('statusContentInput').value.trim();
+            if (!content) return toast('Tulis isi status terlebih dahulu.', 'error');
+            try {
+                const res = await api('status_create', {
+                    method: 'POST',
+                    body: {
+                        content,
+                        mood: $('statusMoodInput').value,
+                        tag: $('statusTagInput').value
+                    }
+                });
+                $('statusContentInput').value = '';
+                toast(res.message);
+                loadStatuses();
+            } catch (err) {
+                toast(err.message, 'error');
+            }
+        });
+
+        // DM Search & Send
+        $('dmUserSearch').addEventListener('input', renderDmSidebar);
+        $('dmSendForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!requireLogin('Masuk untuk mengirim pesan.')) return;
+            const input = $('dmMessageInput');
+            const content = input.value.trim();
+            if (!content || !state.activeDmUserId) return;
+            try {
+                await api('dm_send', {
+                    method: 'POST',
+                    body: { to_user_id: state.activeDmUserId, content }
+                });
+                input.value = '';
+                await loadDmThread(state.activeDmUserId);
+                loadDmView();
+            } catch (err) {
+                toast(err.message, 'error');
+            }
+        });
+
+        // Deposit Confirm
+        $('btnConfirmDeposit').addEventListener('click', async () => {
+            if (!requireLogin('Masuk akun terlebih dahulu untuk melakukan deposit koin.')) return;
+            try {
+                const res = await api('deposit_create', {
+                    method: 'POST',
+                    body: {
+                        package_id: state.selectedPackageId,
+                        payment_method: state.selectedMethodId
+                    }
+                });
+                state.user.coins = res.balance;
+                updateAuthUI();
+                toast(res.message, 'gold');
+                loadDepositView();
+            } catch (err) {
+                toast(err.message, 'error');
+            }
+        });
+
+        // Profile Edit
+        $('profileEditForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                const res = await api('profile_update', {
+                    method: 'POST',
+                    body: {
+                        display_name: $('profDisplayName').value.trim(),
+                        bio: $('profBio').value.trim(),
+                        role: $('profRole').value,
+                        category: $('profCategory').value,
+                        location: $('profLocation').value.trim()
+                    }
+                });
+                state.user = res.user;
+                updateAuthUI();
+                toast(res.message);
+            } catch (err) {
+                toast(err.message, 'error');
+            }
+        });
+
+        // API Endpoint Settings
+        $('btnSaveApiEndpoint').addEventListener('click', async () => {
+            const val = $('apiEndpointInput').value.trim() || './api.php';
+            state.apiUrl = val;
+            localStorage.setItem(STORAGE_API_KEY, val);
+            await checkServerAndSession();
+            loadLiveRooms();
+            toast('Endpoint API disimpan & diperiksa.');
+        });
+        $('btnResetApiEndpoint').addEventListener('click', async () => {
+            const def = (window.LIVEGO_CONFIG && window.LIVEGO_CONFIG.DEFAULT_API_URL) || './api.php';
+            state.apiUrl = def;
+            localStorage.removeItem(STORAGE_API_KEY);
+            $('apiEndpointInput').value = def;
+            await checkServerAndSession();
+            loadLiveRooms();
+        });
+    }
+
+    // --- Boot ---
+    async function init() {
+        bindEvents();
+        await checkServerAndSession();
+        await Promise.all([loadLiveRooms(), loadGiftsCatalog()]);
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+})();
+
+</script>
 </body>
 </html>

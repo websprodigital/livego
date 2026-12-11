@@ -599,6 +599,10 @@ img {
     object-fit: cover;
 }
 
+.avatar img + span {
+    display: none;
+}
+
 .avatar-sm { width: 32px; height: 32px; font-size: 12px; }
 .avatar-lg { width: 64px; height: 64px; font-size: 24px; }
 .avatar-xl { width: 84px; height: 84px; font-size: 32px; }
@@ -742,18 +746,18 @@ img {
     padding: 12px 18px;
     background: rgba(255, 255, 255, 0.02);
     border-top: 1px solid var(--border-subtle);
-    overflow-x: auto;
+    flex-wrap: wrap;
 }
 
 .quick-gift-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 7px 12px;
+    padding: 6px 11px;
     border-radius: var(--radius-pill);
     background: var(--bg-elevated);
     border: 1px solid var(--border-subtle);
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
     transition: transform 0.15s, background 0.18s;
@@ -903,8 +907,13 @@ img {
 
 .creator-actions {
     display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: nowrap;
+}
+
+.creator-actions .btn-sm {
+    padding: 0 10px;
 }
 
 /* --- Status Feed & Comments --- */
