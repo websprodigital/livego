@@ -1,23 +1,31 @@
 /**
- * LIVEGO Frontend Application v2.0.0 (assets/js/app.js)
- * Fitur sederhana & cepat:
- * - Live Reels 9:16 (auto-aktif kamera, flip depan/belakang, filter kecantikan)
- * - Gift Coin saja (Rp 100 / Coin) & Deposit Coin (50, 100, 300, 500)
- * - Kreator & Artis, Chat Antar Profil (DM), Profil Akun + Upload Foto hingga 1 GB
+ * LIVEGO Frontend Application v3.0.0 (assets/js/app.js)
+ * - Auto-Refresh versi terbaru otomatis dari GitHub/Server
+ * - Sinkronisasi Real-Time lintas perangkat (sync + live + DM)
+ * - Pencarian Kreator menampilkan semua akun terdaftar (sudah/belum berteman)
+ * - Link Referal Akun di Profil (?ref=username) langsung buka profil tanpa pencarian
+ * - Sawer Coin langsung tanpa Pop Up & tanpa tombol Sawer kuning
+ * - Kamera Reels 9:16: Jarak 0,5 & 1, Flip kamera depan/belakang cepat, 6 Filter Kecantikan
+ * - Pop Up Judul Live & Description Live saat Mulai Live
+ * - Proteksi Anti-Screenshot & Anti-Rekam Layar
  */
 (function () {
     'use strict';
 
+    const APP_VERSION = '3.0.0';
     const STORAGE_TOKEN_KEY = 'livego_auth_token';
     const COIN_PRICE_IDR = 100;
     const MAX_PHOTO_BYTES = 1073741824; // 1 GB
     const QUICK_COIN_AMOUNTS = [1, 5, 10, 25, 50, 100];
 
-    const BEAUTY_MODES = [
-        { id: 'none', cls: '', sheen: false, label: 'Filter: Normal' },
-        { id: 'soft', cls: 'beauty-soft', sheen: true, label: 'Filter: Cerah' },
-        { id: 'glow', cls: 'beauty-glow', sheen: true, label: 'Filter: Cantik' },
-        { id: 'hd',   cls: 'beauty-hd',   sheen: false, label: 'Filter: Jernih HD' }
+    const BEAUTY_FILTERS = [
+        { id: 'none',    cls: '',              sheen: false, rosy: false, label: 'Normal' },
+        { id: 'bibir',   cls: 'beauty-bibir',  sheen: true,  rosy: true,  label: 'Cantik & Bibir Merah' },
+        { id: 'cerah',   cls: 'beauty-cerah',  sheen: true,  rosy: false, label: 'Cerah' },
+        { id: 'ganteng', cls: 'beauty-ganteng',sheen: false, rosy: false, label: 'Ganteng' },
+        { id: 'halus',   cls: 'beauty-halus',  sheen: true,  rosy: false, label: 'Cantik & Halus' },
+        { id: 'seksi',   cls: 'beauty-seksi',  sheen: true,  rosy: true,  label: 'Cantik & Seksi' },
+        { id: 'tirus',   cls: 'beauty-tirus',  sheen: true,  rosy: false, label: 'Cantik & Tirus' }
     ];
 
     const SVG = {
@@ -25,7 +33,8 @@
         eye: `<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`,
         chat: `<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
         video: `<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>`,
-        heart: `<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`
+        heart: `<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`,
+        share: `<svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`
     };
 
     const state = {
@@ -46,14 +55,14 @@
         lastLiveMsgId: 0,
         shownGiftMsgIds: new Set(),
         livePollTimer: null,
+        globalSyncTimer: null,
+        versionCheckTimer: null,
         cameraStream: null,
+        audioTrack: null,
         cameraFacing: 'user',
-        beautyIndex: 1, // Default langsung aktif Filter Cerah agar kamera tampak cerah & jernih
-        // Coin Gift Modal
-        giftTargetUserId: null,
-        giftTargetName: '',
-        giftRoomId: 0,
-        giftQty: 10,
+        cameraZoom: '1',      // '0.5' atau '1'
+        beautyId: 'cerah',    // default aktif Cerah
+        isFlipping: false,
         // DM
         dmConversations: [],
         activeDmUserId: null,
@@ -90,6 +99,14 @@
         return map[src] || map['assets/img/live_music.jpg'] || '';
     }
 
+    function buildReferralLink(username) {
+        const clean = encodeURIComponent(username || '');
+        if (location.protocol === 'http:' || location.protocol === 'https:') {
+            return `${location.origin}${location.pathname}?ref=${clean}`;
+        }
+        return `https://websprodigital.github.io/livego/?ref=${clean}`;
+    }
+
     function renderAvatarHtml(u, sizeClass = '') {
         if (!u) return `<div class="avatar ${sizeClass}" style="background:#FF3358;">LG</div>`;
         const init = esc(initials(u.display_name || u.username));
@@ -101,6 +118,7 @@
 
     function toast(msg, type = 'success') {
         const box = $('toastContainer');
+        if (!box) return;
         const el = document.createElement('div');
         el.className = `toast toast-${type}`;
         el.textContent = msg;
@@ -109,7 +127,7 @@
             el.style.opacity = '0';
             el.style.transition = 'opacity 0.25s';
             setTimeout(() => el.remove(), 260);
-        }, 3200);
+        }, 3000);
     }
 
     function openModal(id) {
@@ -120,6 +138,75 @@
     function closeModal(id) {
         const el = $(id);
         if (el) el.classList.remove('open');
+    }
+
+    // --- Anti-Screenshot & Anti-Screen-Recording Protection ---
+    function initAntiCapture() {
+        const shield = $('privacyShield');
+        let hideTimer = null;
+        const flashShield = (ms = 2200) => {
+            if (!shield) return;
+            shield.classList.add('active');
+            clearTimeout(hideTimer);
+            hideTimer = setTimeout(() => shield.classList.remove('active'), ms);
+        };
+
+        document.addEventListener('contextmenu', (e) => e.preventDefault());
+        document.addEventListener('dragstart', (e) => e.preventDefault());
+
+        document.addEventListener('keydown', (e) => {
+            const k = (e.key || '').toLowerCase();
+            const isPrintScreen = e.key === 'PrintScreen' || e.keyCode === 44;
+            const isCaptureCombo =
+                (e.ctrlKey && e.shiftKey && (k === 's' || k === 'i' || k === 'c')) ||
+                (e.metaKey && e.shiftKey && (k === '3' || k === '4' || k === '5')) ||
+                ((e.ctrlKey || e.metaKey) && k === 'p') ||
+                e.key === 'F12';
+
+            if (isPrintScreen || isCaptureCombo) {
+                e.preventDefault();
+                e.stopPropagation();
+                flashShield(2500);
+                if (isPrintScreen && navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText('').catch(() => {});
+                }
+                toast('Screenshot & rekam layar dinonaktifkan demi keamanan.', 'error');
+            }
+        }, true);
+
+        document.addEventListener('keyup', (e) => {
+            if (e.key === 'PrintScreen' || e.keyCode === 44) {
+                flashShield(2500);
+            }
+        }, true);
+
+        // Proteksi saat tab/layar berpindah ke perekam layar eksternal
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && shield) {
+                shield.classList.add('active');
+            } else if (shield) {
+                setTimeout(() => shield.classList.remove('active'), 180);
+            }
+        });
+    }
+
+    // --- Auto-Refresh Saat Ada Pembaharuan Coding di GitHub / Server ---
+    function startAutoUpdateChecker() {
+        if (state.versionCheckTimer) clearInterval(state.versionCheckTimer);
+        state.versionCheckTimer = setInterval(async () => {
+            try {
+                const url = (location.protocol === 'http:' || location.protocol === 'https:')
+                    ? `./version.json?t=${Date.now()}`
+                    : `https://websprodigital.github.io/livego/version.json?t=${Date.now()}`;
+                const resp = await fetch(url, { cache: 'no-store' });
+                if (!resp.ok) return;
+                const info = await resp.json();
+                if (info && info.version && info.version !== APP_VERSION) {
+                    toast(`Pembaruan LIVEGO v${info.version} tersedia! Memuat ulang otomatis...`, 'gold');
+                    setTimeout(() => location.reload(), 1200);
+                }
+            } catch (_) {}
+        }, 45000);
     }
 
     // --- API Client ---
@@ -149,7 +236,7 @@
             body = JSON.stringify(options.body);
         }
 
-        const resp = await fetch(url, { method, headers, body });
+        const resp = await fetch(url, { method, headers, body, cache: 'no-store' });
         const text = await resp.text();
         let data;
         try {
@@ -166,7 +253,7 @@
         return data;
     }
 
-    // --- Auth & Session ---
+    // --- Auth & Real-Time Global Sync ---
     function setAuth(token, user) {
         state.token = token || '';
         state.user = user || null;
@@ -179,18 +266,15 @@
         const authBtn = $('topbarAuthBtn');
         const coinVal = $('topbarCoinValue');
         const depBal = $('depositBalanceValue');
-        const giftBal = $('giftModalBalance');
 
         if (state.user) {
             authBtn.textContent = state.user.display_name;
             coinVal.textContent = formatNum(state.user.coins || 0);
             if (depBal) depBal.textContent = formatNum(state.user.coins || 0);
-            if (giftBal) giftBal.textContent = `${formatNum(state.user.coins || 0)} Coin`;
         } else {
             authBtn.textContent = 'Masuk / Daftar';
             coinVal.textContent = '0';
             if (depBal) depBal.textContent = '0';
-            if (giftBal) giftBal.textContent = '0 Coin';
         }
         renderProfileView();
     }
@@ -216,22 +300,38 @@
                 $('navLiveCount').textContent = ping.live_rooms_count || 0;
             }
         }
+        await runGlobalSync();
+        startGlobalSync();
+    }
 
+    async function runGlobalSync() {
         try {
-            const me = await api('me');
-            if (me.authenticated && me.user) {
-                setAuth(state.token, me.user);
-                updateDmBadge(me.unread_dms || 0);
-            } else {
-                setAuth('', null);
+            const s = await api('sync');
+            $('navLiveCount').textContent = s.live_rooms_count || 0;
+            if (s.authenticated && s.user) {
+                state.user = s.user;
+                $('topbarAuthBtn').textContent = s.user.display_name;
+                $('topbarCoinValue').textContent = formatNum(s.user.coins || 0);
+                if ($('depositBalanceValue')) $('depositBalanceValue').textContent = formatNum(s.user.coins || 0);
+                updateDmBadge(s.unread_dms || 0);
+            } else if (!state.token) {
+                state.user = null;
             }
-        } catch (_) {
-            setAuth('', null);
-        }
+            if (state.activeView === 'live' && !state.activeRoomId) {
+                loadLiveRooms(true);
+            }
+        } catch (_) {}
+    }
+
+    function startGlobalSync() {
+        if (state.globalSyncTimer) clearInterval(state.globalSyncTimer);
+        state.globalSyncTimer = setInterval(runGlobalSync, 5000);
+        window.addEventListener('storage', () => runGlobalSync());
     }
 
     function updateDmBadge(count) {
         const badge = $('navDmBadge');
+        if (!badge) return;
         if (count > 0) {
             badge.textContent = count;
             badge.style.display = 'inline-block';
@@ -253,7 +353,7 @@
 
         if (viewName !== 'live') {
             stopLivePolling();
-            stopCamera();
+            stopCamera(true);
         }
         if (viewName !== 'messages') stopDmPolling();
 
@@ -271,14 +371,14 @@
     }
 
     // --- LIVE ROOMS & 9:16 REELS THEATER ---
-    async function loadLiveRooms() {
+    async function loadLiveRooms(silent = false) {
         try {
             const data = await api('live_list');
             state.rooms = data.rooms || [];
             $('navLiveCount').textContent = state.rooms.length;
             renderLiveRoomsGrid();
         } catch (e) {
-            toast('Gagal memuat daftar live: ' + e.message, 'error');
+            if (!silent) toast('Gagal memuat daftar live: ' + e.message, 'error');
         }
     }
 
@@ -287,11 +387,11 @@
         const q = ($('globalSearchInput')?.value || '').trim().toLowerCase();
         const filtered = state.rooms.filter((r) => {
             if (!q) return true;
-            return (r.title + ' ' + (r.host?.display_name || '') + ' ' + (r.host?.username || '')).toLowerCase().includes(q);
+            return (r.title + ' ' + (r.description || '') + ' ' + (r.host?.display_name || '') + ' ' + (r.host?.username || '')).toLowerCase().includes(q);
         });
 
         if (!filtered.length) {
-            grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Belum ada siaran live. Klik <strong>Mulai Live</strong> untuk langsung siaran!</div>`;
+            grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Belum ada siaran live. Klik <strong>Mulai Live</strong> untuk siaran!</div>`;
             return;
         }
 
@@ -315,9 +415,9 @@
                 <div class="live-card-body">
                     ${renderAvatarHtml(r.host)}
                     <div style="min-width:0;flex:1;">
-                        <div class="live-card-title">${esc(r.host?.display_name || r.title)}</div>
+                        <div class="live-card-title">${esc(r.title)}</div>
                         <div class="live-card-meta">
-                            <span>@${esc(r.host?.username || '')}</span>
+                            <span>${esc(r.host?.display_name || '')}</span>
                             ${r.host?.verified ? '<span class="verified-badge">✓</span>' : ''}
                         </div>
                     </div>
@@ -331,17 +431,12 @@
         });
     }
 
-    // Mulai Live 1-Klik: Langsung mulai room & langsung aktif kamera tanpa pilihan apapun
-    async function startInstantLive() {
+    // Mulai Live: Muncul Pop Up pertanyaan Judul Live & Description Live terlebih dahulu
+    function openStartLivePrompt() {
         if (!requireLogin('Masuk akun terlebih dahulu untuk memulai siaran LIVE.')) return;
-        try {
-            const res = await api('live_start', { method: 'POST', body: {} });
-            toast('Siaran LIVE dimulai! Kamera aktif.');
-            switchView('live');
-            await enterLiveRoom(res.room.id, true);
-        } catch (err) {
-            toast(err.message, 'error');
-        }
+        $('startLiveTitle').value = '';
+        $('startLiveDescription').value = '';
+        openModal('startLiveModal');
     }
 
     async function enterLiveRoom(roomId, autoStartCamera = false) {
@@ -352,6 +447,7 @@
         $('liveChatMessages').innerHTML = '';
         $('giftBannerOverlay').innerHTML = '';
 
+        renderFilterStrip();
         renderQuickCoinBar();
         await pollLiveRoom(true);
         startLivePolling();
@@ -364,7 +460,7 @@
 
     function leaveLiveRoom() {
         stopLivePolling();
-        stopCamera();
+        stopCamera(true);
         state.activeRoomId = null;
         state.activeRoom = null;
         $('liveRoomTheater').style.display = 'none';
@@ -374,8 +470,7 @@
 
     function startLivePolling() {
         stopLivePolling();
-        const ms = (window.LIVEGO_CONFIG && window.LIVEGO_CONFIG.POLL_INTERVAL_MS) || 3000;
-        state.livePollTimer = setInterval(() => pollLiveRoom(false), ms);
+        state.livePollTimer = setInterval(() => pollLiveRoom(false), 2500);
     }
 
     function stopLivePolling() {
@@ -399,7 +494,14 @@
             stageImg.onerror = () => { stageImg.onerror = null; stageImg.src = fallbackThumb(thumbUrl); };
             stageImg.src = thumbUrl;
 
-            $('stageTitle').textContent = room.host ? room.host.display_name : room.title;
+            // Tampilkan HANYA Judul Live (besar) & Description Live (kecil di bawah judul), BUKAN nama akun host
+            $('stageTitle').textContent = room.title || '';
+            const descEl = $('stageDescription');
+            if (descEl) {
+                descEl.textContent = room.description || '';
+                descEl.style.display = room.description ? 'block' : 'none';
+            }
+
             $('stageViewers').innerHTML = `${SVG.eye} ${formatNum(room.viewers)}`;
             $('stageTotalGifts').innerHTML = `${SVG.coin} ${formatNum(room.total_gifts)}`;
 
@@ -428,47 +530,72 @@
         }
     }
 
-    // --- CAMERA (Auto-Active, Flip Front/Back, Beauty Filter) ---
-    async function startCamera() {
-        stopCamera();
+    // --- CAMERA: Fast Front/Back Flip, Zoom 0.5x & 1x, 6 Beauty Filters ---
+    async function startCamera(keepAudio = false) {
         const video = $('stageCameraVideo');
         const img = $('stageThumb');
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
             toast('Browser tidak mendukung akses kamera langsung.', 'error');
             return;
         }
+
+        // Hentikan hanya video track lama agar flip kamera super cepat
+        if (state.cameraStream) {
+            state.cameraStream.getVideoTracks().forEach((t) => t.stop());
+            if (!keepAudio) {
+                state.cameraStream.getAudioTracks().forEach((t) => t.stop());
+                state.audioTrack = null;
+            }
+        }
+
+        const videoConstraints = {
+            facingMode: { ideal: state.cameraFacing },
+            width: { ideal: 720 },
+            height: { ideal: 1280 }
+        };
+
         try {
+            const needAudio = !keepAudio && !state.audioTrack;
             const stream = await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: state.cameraFacing, aspectRatio: { ideal: 9 / 16 } },
-                audio: true
+                video: videoConstraints,
+                audio: needAudio
             });
+            if (needAudio && stream.getAudioTracks().length) {
+                state.audioTrack = stream.getAudioTracks()[0];
+            } else if (state.audioTrack && state.audioTrack.readyState === 'live') {
+                stream.addTrack(state.audioTrack);
+            }
             state.cameraStream = stream;
             video.srcObject = stream;
             video.style.display = 'block';
             img.style.display = 'none';
             applyCameraVisuals();
+            applyHardwareZoom();
         } catch (e) {
-            // Fallback tanpa audio jika mikrofon ditolak
+            // Fallback tanpa audio
             try {
-                const stream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: state.cameraFacing },
-                    audio: false
-                });
+                const stream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
                 state.cameraStream = stream;
                 video.srcObject = stream;
                 video.style.display = 'block';
                 img.style.display = 'none';
                 applyCameraVisuals();
+                applyHardwareZoom();
             } catch (err2) {
                 toast('Izin kamera belum diberikan: ' + err2.message, 'error');
             }
         }
     }
 
-    function stopCamera() {
+    function stopCamera(stopAudio = true) {
         if (state.cameraStream) {
-            state.cameraStream.getTracks().forEach((t) => t.stop());
+            state.cameraStream.getVideoTracks().forEach((t) => t.stop());
+            if (stopAudio) state.cameraStream.getAudioTracks().forEach((t) => t.stop());
             state.cameraStream = null;
+        }
+        if (stopAudio && state.audioTrack) {
+            state.audioTrack.stop();
+            state.audioTrack = null;
         }
         const video = $('stageCameraVideo');
         const img = $('stageThumb');
@@ -479,33 +606,77 @@
         if (img) img.style.display = 'block';
     }
 
-    async function flipCamera() {
+    async function flipCameraFast() {
+        if (state.isFlipping) return;
+        state.isFlipping = true;
         state.cameraFacing = state.cameraFacing === 'user' ? 'environment' : 'user';
-        toast(state.cameraFacing === 'user' ? 'Beralih ke Kamera Depan' : 'Beralih ke Kamera Belakang');
-        await startCamera();
+        try {
+            await startCamera(true);
+        } finally {
+            state.isFlipping = false;
+        }
     }
 
-    function cycleBeautyFilter() {
-        state.beautyIndex = (state.beautyIndex + 1) % BEAUTY_MODES.length;
+    function setCameraZoom(level) {
+        state.cameraZoom = level;
+        document.querySelectorAll('.zoom-btn').forEach((b) => {
+            b.classList.toggle('active', b.dataset.zoom === level);
+        });
         applyCameraVisuals();
-        toast(BEAUTY_MODES[state.beautyIndex].label + ' aktif');
+        applyHardwareZoom();
+    }
+
+    async function applyHardwareZoom() {
+        if (!state.cameraStream) return;
+        const vTrack = state.cameraStream.getVideoTracks()[0];
+        if (!vTrack || typeof vTrack.getCapabilities !== 'function') return;
+        try {
+            const caps = vTrack.getCapabilities();
+            if (caps && caps.zoom) {
+                const targetZoom = state.cameraZoom === '0.5'
+                    ? caps.zoom.min
+                    : Math.min(caps.zoom.max, Math.max(caps.zoom.min, caps.zoom.min + (caps.zoom.max - caps.zoom.min) * 0.25));
+                await vTrack.applyConstraints({ advanced: [{ zoom: targetZoom }] });
+            }
+        } catch (_) {}
+    }
+
+    function renderFilterStrip() {
+        const strip = $('beautyFilterStrip');
+        if (!strip) return;
+        strip.innerHTML = BEAUTY_FILTERS.map((f) => `
+            <button type="button" class="filter-pill ${state.beautyId === f.id ? 'active' : ''}" data-fid="${f.id}">
+                ${esc(f.label)}
+            </button>
+        `).join('');
+        strip.querySelectorAll('.filter-pill').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                state.beautyId = btn.dataset.fid;
+                renderFilterStrip();
+                applyCameraVisuals();
+            });
+        });
     }
 
     function applyCameraVisuals() {
         const video = $('stageCameraVideo');
         const sheen = $('beautySheen');
-        const btn = $('btnBeautyFilter');
-        const label = $('beautyFilterLabel');
-        const mode = BEAUTY_MODES[state.beautyIndex];
+        const f = BEAUTY_FILTERS.find((x) => x.id === state.beautyId) || BEAUTY_FILTERS[0];
 
         if (video) {
-            video.classList.remove('beauty-soft', 'beauty-glow', 'beauty-hd', 'mirror');
-            if (mode.cls) video.classList.add(mode.cls);
+            video.classList.remove(
+                'beauty-bibir', 'beauty-cerah', 'beauty-ganteng',
+                'beauty-halus', 'beauty-seksi', 'beauty-tirus',
+                'mirror', 'zoom-05', 'zoom-1'
+            );
+            if (f.cls) video.classList.add(f.cls);
             if (state.cameraFacing === 'user') video.classList.add('mirror');
+            video.classList.add(state.cameraZoom === '0.5' ? 'zoom-05' : 'zoom-1');
         }
-        if (sheen) sheen.classList.toggle('active', mode.sheen);
-        if (btn) btn.classList.toggle('active', mode.id !== 'none');
-        if (label) label.textContent = mode.label;
+        if (sheen) {
+            sheen.classList.toggle('active', f.sheen);
+            sheen.classList.toggle('rosy', f.rosy);
+        }
     }
 
     function appendLiveMessages(msgs, triggerEffects) {
@@ -563,7 +734,7 @@
             </div>
         `;
         overlay.appendChild(b);
-        setTimeout(() => b.remove(), 4000);
+        setTimeout(() => b.remove(), 3800);
     }
 
     function spawnFloatingCoin(count = 5) {
@@ -577,8 +748,8 @@
                 span.innerHTML = SVG.coin;
                 span.style.left = (15 + Math.random() * 70) + '%';
                 layer.appendChild(span);
-                setTimeout(() => span.remove(), 2600);
-            }, i * 140);
+                setTimeout(() => span.remove(), 2500);
+            }, i * 130);
         }
     }
 
@@ -593,15 +764,15 @@
                 span.innerHTML = SVG.heart;
                 span.style.left = (15 + Math.random() * 70) + '%';
                 layer.appendChild(span);
-                setTimeout(() => span.remove(), 2600);
-            }, i * 140);
+                setTimeout(() => span.remove(), 2500);
+            }, i * 130);
         }
     }
 
-    // --- SAWER CEPAT (HANYA COIN) ---
+    // --- SAWER COIN LANGSUNG TANPA POP UP ---
     function renderQuickCoinBar() {
         const bar = $('quickGiftBar');
-        bar.innerHTML = `<span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">Sawer Cepat:</span>` +
+        bar.innerHTML = `<span style="font-size:12px;color:var(--text-secondary);white-space:nowrap;">Sawer Coin:</span>` +
             QUICK_COIN_AMOUNTS.map((amt) => `
                 <button type="button" class="quick-gift-btn" data-coins="${amt}">
                     <span style="color:var(--accent-gold);display:inline-flex;">${SVG.coin}</span>
@@ -611,37 +782,34 @@
             `).join('');
 
         bar.querySelectorAll('.quick-gift-btn').forEach((btn) => {
-            btn.addEventListener('click', () => quickSendCoin(Number(btn.dataset.coins)));
+            btn.addEventListener('click', () => sendDirectCoin(Number(btn.dataset.coins), state.activeRoom?.host_id, state.activeRoom?.id || 0));
         });
     }
 
-    async function quickSendCoin(coins) {
+    async function sendDirectCoin(coins, targetUserId, roomId = 0) {
         if (!requireLogin('Masuk untuk mengirim Coin.')) return;
-        if (!state.activeRoom) return;
+        if (!targetUserId) return;
         try {
             const res = await api('gift_send', {
                 method: 'POST',
-                body: {
-                    gift_id: 'coin',
-                    qty: coins,
-                    target_user_id: state.activeRoom.host_id,
-                    room_id: state.activeRoom.id
-                }
+                body: { gift_id: 'coin', qty: coins, target_user_id: targetUserId, room_id: roomId }
             });
             state.user.coins = res.balance;
             updateAuthUI();
-            if (res.live_message && res.live_message.id) state.shownGiftMsgIds.add(res.live_message.id);
-            showCoinBanner(state.user.display_name, res.gift);
-            spawnFloatingCoin(6);
+            if (roomId && roomId === state.activeRoomId) {
+                if (res.live_message && res.live_message.id) state.shownGiftMsgIds.add(res.live_message.id);
+                showCoinBanner(state.user.display_name, res.gift);
+                spawnFloatingCoin(6);
+                pollLiveRoom(false);
+            }
             toast(res.message, 'gold');
-            pollLiveRoom(false);
         } catch (e) {
             toast(e.message, 'error');
             if (e.status === 402) switchView('deposit');
         }
     }
 
-    // --- CREATORS / ARTIS ---
+    // --- KREATOR & SEMUA AKUN TERDAFTAR (BERTEMAN / BELUM BERTEMAN) ---
     async function loadCreators() {
         try {
             const q = ($('creatorSearchInput')?.value || '').trim();
@@ -649,17 +817,25 @@
             state.creators = data.creators || [];
             renderCreatorsGrid();
         } catch (e) {
-            toast('Gagal memuat kreator: ' + e.message, 'error');
+            toast('Gagal memuat daftar akun: ' + e.message, 'error');
         }
     }
 
     function renderCreatorsGrid() {
         const grid = $('creatorsGrid');
         if (!state.creators.length) {
-            grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Kreator tidak ditemukan.</div>`;
+            grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Akun tidak ditemukan.</div>`;
             return;
         }
-        grid.innerHTML = state.creators.map((c) => `
+        grid.innerHTML = state.creators.map((c) => {
+            const isMe = state.user && Number(state.user.id) === Number(c.id);
+            const friendTag = isMe
+                ? '<span class="tag-pill" style="font-size:10.5px;">Akun Anda</span>'
+                : (c.is_following
+                    ? '<span class="tag-pill" style="font-size:10.5px;color:var(--accent-emerald);">Sudah Berteman</span>'
+                    : '<span class="tag-pill" style="font-size:10.5px;">Belum Berteman</span>');
+
+            return `
             <div class="creator-card">
                 <div class="creator-top">
                     <div style="cursor:pointer;" class="open-profile-trigger" data-uid="${c.id}">
@@ -672,7 +848,10 @@
                             ${c.is_live ? '<span class="badge-live" style="padding:2px 6px;font-size:10px;">LIVE</span>' : ''}
                         </div>
                         <div style="font-size:12px;color:var(--text-secondary);">@${esc(c.username)}</div>
-                        <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${esc(c.location || 'Indonesia')}</div>
+                        <div style="margin-top:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                            ${friendTag}
+                            <span style="font-size:11.5px;color:var(--text-muted);">${esc(c.location || 'Indonesia')}</span>
+                        </div>
                     </div>
                 </div>
                 <div class="creator-stats">
@@ -691,14 +870,17 @@
                 </div>
                 <div class="creator-actions">
                     ${c.is_live ? `<button class="btn btn-primary btn-sm watch-live-btn" data-room-id="${c.live_room_id}" style="flex:1;">${SVG.video} Tonton</button>` : ''}
-                    <button class="btn ${c.is_following ? 'btn-secondary' : 'btn-primary'} btn-sm follow-btn" data-uid="${c.id}" style="${c.is_live ? '' : 'flex:1;'}">
-                        ${c.is_following ? 'Mengikuti' : '+ Ikuti'}
-                    </button>
-                    <button class="btn btn-secondary btn-sm dm-btn" data-uid="${c.id}" title="Chat Pribadi">${SVG.chat}</button>
-                    <button class="btn btn-gold btn-sm gift-btn" data-uid="${c.id}" data-name="${esc(c.display_name)}" title="Kirim Coin">${SVG.coin}</button>
+                    ${!isMe ? `
+                        <button class="btn ${c.is_following ? 'btn-secondary' : 'btn-primary'} btn-sm follow-btn" data-uid="${c.id}" style="${c.is_live ? '' : 'flex:1;'}">
+                            ${c.is_following ? 'Berteman' : '+ Ikuti'}
+                        </button>
+                        <button class="btn btn-secondary btn-sm dm-btn" data-uid="${c.id}" title="Chat Pribadi">${SVG.chat}</button>
+                    ` : ''}
+                    <button class="btn btn-secondary btn-sm share-ref-btn" data-username="${esc(c.username)}" title="Bagikan Link Akun">${SVG.share}</button>
                 </div>
             </div>
-        `).join('');
+        `;
+        }).join('');
 
         grid.querySelectorAll('.open-profile-trigger').forEach((el) => {
             el.addEventListener('click', () => openPublicProfile(Number(el.dataset.uid)));
@@ -715,19 +897,35 @@
         grid.querySelectorAll('.dm-btn').forEach((btn) => {
             btn.addEventListener('click', () => startDmWith(Number(btn.dataset.uid)));
         });
-        grid.querySelectorAll('.gift-btn').forEach((btn) => {
-            btn.addEventListener('click', () => openGiftModal(Number(btn.dataset.uid), btn.dataset.name, 0));
+        grid.querySelectorAll('.share-ref-btn').forEach((btn) => {
+            btn.addEventListener('click', () => shareReferralLink(btn.dataset.username));
         });
     }
 
     async function toggleFollow(targetUserId, onDone) {
-        if (!requireLogin('Masuk untuk mengikuti kreator.')) return;
+        if (!requireLogin('Masuk untuk mengikuti akun.')) return;
         try {
             const res = await api('follow_toggle', { method: 'POST', body: { target_user_id: targetUserId } });
-            toast(res.is_following ? 'Berhasil mengikuti!' : 'Berhenti mengikuti.');
+            toast(res.is_following ? 'Berhasil berteman / mengikuti!' : 'Berhenti mengikuti.');
             if (onDone) onDone(res);
         } catch (e) {
             toast(e.message, 'error');
+        }
+    }
+
+    async function shareReferralLink(username) {
+        const url = buildReferralLink(username);
+        if (navigator.share) {
+            try {
+                await navigator.share({ title: `Profil @${username} di LIVEGO`, text: `Buka akun @${username} langsung di LIVEGO:`, url });
+                return;
+            } catch (_) {}
+        }
+        try {
+            await navigator.clipboard.writeText(url);
+            toast('Link Referal Akun disalin: ' + url, 'gold');
+        } catch (_) {
+            toast('Link Akun: ' + url, 'gold');
         }
     }
 
@@ -823,10 +1021,10 @@
                         <div style="font-size:11.5px;color:var(--text-secondary);">@${esc(other.username)}</div>
                     </div>
                 </div>
-                <button class="btn btn-gold btn-sm" id="dmHeaderGiftBtn">${SVG.coin} Kirim Coin</button>
+                <button class="btn btn-secondary btn-sm" id="dmHeaderShareBtn">${SVG.share} Link Akun</button>
             `;
             $('dmHeaderProfileBtn').addEventListener('click', () => openPublicProfile(other.id));
-            $('dmHeaderGiftBtn').addEventListener('click', () => openGiftModal(other.id, other.display_name, 0));
+            $('dmHeaderShareBtn').addEventListener('click', () => shareReferralLink(other.username));
 
             const list = $('dmMessagesList');
             const msgs = data.messages || [];
@@ -856,7 +1054,7 @@
             if (state.activeView === 'messages' && state.user && state.activeDmUserId) {
                 loadDmThread(state.activeDmUserId);
             }
-        }, 4000);
+        }, 3000);
     }
 
     function stopDmPolling() {
@@ -875,42 +1073,6 @@
         state.activeDmUserId = userId;
         closeModal('publicProfileModal');
         switchView('messages');
-    }
-
-    // --- COIN GIFT MODAL (HANYA COIN, Rp 100 / COIN) ---
-    function openGiftModal(targetUserId, targetName, roomId = 0) {
-        if (!requireLogin('Masuk untuk mengirim Coin.')) return;
-        state.giftTargetUserId = targetUserId;
-        state.giftTargetName = targetName;
-        state.giftRoomId = roomId;
-        state.giftQty = 10;
-
-        $('giftTargetLabel').textContent = `Penerima: ${targetName} • Harga 1 Coin = Rp 100`;
-        $('giftNoteInput').value = '';
-        updateAuthUI();
-        renderCoinGiftModal();
-        openModal('giftModal');
-    }
-
-    function renderCoinGiftModal() {
-        const grid = $('giftCatalogGrid');
-        const options = [1, 5, 10, 25, 50, 100, 300, 500];
-        grid.innerHTML = options.map((amt) => `
-            <div class="gift-item ${state.giftQty === amt ? 'selected' : ''}" data-amt="${amt}">
-                <div class="gift-item-icon" style="color:var(--accent-gold);display:grid;place-items:center;">${SVG.coin.replace('svg-icon-sm', 'svg-icon-lg')}</div>
-                <div class="gift-item-name">${formatNum(amt)} Coin</div>
-                <div class="gift-item-price">${formatIdr(amt * COIN_PRICE_IDR)}</div>
-            </div>
-        `).join('');
-
-        grid.querySelectorAll('.gift-item').forEach((el) => {
-            el.addEventListener('click', () => {
-                state.giftQty = Number(el.dataset.amt);
-                renderCoinGiftModal();
-            });
-        });
-
-        $('giftTotalCostLabel').textContent = `Total: ${formatNum(state.giftQty)} Coin (${formatIdr(state.giftQty * COIN_PRICE_IDR)})`;
     }
 
     // --- DEPOSIT COIN (50, 100, 300, 500 @ Rp 100/Coin) ---
@@ -998,7 +1160,7 @@
         }).join('');
     }
 
-    // --- PROFILE VIEW & UPLOAD FOTO PROFIL (HINGGA 1 GB) ---
+    // --- PROFILE VIEW, LINK REFERAL AKUN & UPLOAD FOTO PROFIL (1 GB) ---
     function renderProfileView() {
         const guestBox = $('profileGuestBox');
         const authBox = $('profileAuthContent');
@@ -1027,6 +1189,9 @@
         $('profDisplayName').value = u.display_name || '';
         $('profRole').value = u.role || 'viewer';
         $('profLocation').value = u.location || 'Indonesia';
+        if ($('myReferralLinkInput')) {
+            $('myReferralLinkInput').value = buildReferralLink(u.username);
+        }
 
         $('myStatFollowers').textContent = formatNum(u.followers_count || 0);
         $('myStatFollowing').textContent = formatNum(u.following_count || 0);
@@ -1065,7 +1230,6 @@
             }
         }
 
-        // Local preview mode: buat thumbnail terkompresi agar muat di localStorage
         const reader = new FileReader();
         reader.onload = async () => {
             const img = new Image();
@@ -1088,12 +1252,14 @@
         reader.readAsDataURL(file);
     }
 
-    async function openPublicProfile(userId) {
+    async function openPublicProfile(userId, username = '') {
         try {
-            const pData = await api('profile_get', { params: { user_id: userId } });
+            const params = username ? { username } : { user_id: userId };
+            const pData = await api('profile_get', { params });
             const p = pData.profile;
             const liveRoom = pData.live_room;
             const isMe = state.user && state.user.id === p.id;
+            const refUrl = buildReferralLink(p.username);
 
             $('publicProfileBody').innerHTML = `
                 <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap;">
@@ -1105,6 +1271,7 @@
                             ${liveRoom ? '<span class="badge-live">SEDANG LIVE</span>' : ''}
                         </div>
                         <div style="font-size:13px;color:var(--text-secondary);">@${esc(p.username)} • ${esc(p.location || 'Indonesia')}</div>
+                        <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;word-break:break-all;">${esc(refUrl)}</div>
                     </div>
                 </div>
                 <div class="creator-stats" style="margin-bottom:16px;">
@@ -1112,14 +1279,14 @@
                     <div><div class="stat-val">${formatNum(p.following_count)}</div><div class="stat-lbl">Mengikuti</div></div>
                     <div><div class="stat-val" style="color:var(--accent-gold);">${formatNum(p.earned_coins)}</div><div class="stat-lbl">Total Coin</div></div>
                 </div>
-                ${!isMe ? `
-                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                        ${liveRoom ? `<button class="btn btn-primary btn-sm" id="pubWatchLiveBtn">${SVG.video} Tonton Live</button>` : ''}
-                        <button class="btn ${p.is_following ? 'btn-secondary' : 'btn-primary'} btn-sm" id="pubFollowBtn">${p.is_following ? 'Mengikuti' : '+ Ikuti'}</button>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    ${liveRoom ? `<button class="btn btn-primary btn-sm" id="pubWatchLiveBtn">${SVG.video} Tonton Live</button>` : ''}
+                    ${!isMe ? `
+                        <button class="btn ${p.is_following ? 'btn-secondary' : 'btn-primary'} btn-sm" id="pubFollowBtn">${p.is_following ? 'Berteman' : '+ Ikuti'}</button>
                         <button class="btn btn-secondary btn-sm" id="pubDmBtn">${SVG.chat} Chat Pribadi</button>
-                        <button class="btn btn-gold btn-sm" id="pubGiftBtn">${SVG.coin} Kirim Coin</button>
-                    </div>
-                ` : ''}
+                    ` : ''}
+                    <button class="btn btn-secondary btn-sm" id="pubShareBtn">${SVG.share} Bagikan Link Akun</button>
+                </div>
             `;
 
             if ($('pubWatchLiveBtn') && liveRoom) {
@@ -1131,15 +1298,10 @@
             }
             if ($('pubFollowBtn')) $('pubFollowBtn').addEventListener('click', () => toggleFollow(p.id, () => openPublicProfile(p.id)));
             if ($('pubDmBtn')) $('pubDmBtn').addEventListener('click', () => startDmWith(p.id));
-            if ($('pubGiftBtn')) {
-                $('pubGiftBtn').addEventListener('click', () => {
-                    closeModal('publicProfileModal');
-                    openGiftModal(p.id, p.display_name, liveRoom ? liveRoom.id : 0);
-                });
-            }
+            if ($('pubShareBtn')) $('pubShareBtn').addEventListener('click', () => shareReferralLink(p.username));
             openModal('publicProfileModal');
         } catch (e) {
-            toast('Gagal memuat profil: ' + e.message, 'error');
+            toast('Akun referal tidak ditemukan: ' + e.message, 'error');
         }
     }
 
@@ -1267,14 +1429,32 @@
             toast('Berhasil keluar dari akun.');
         });
 
-        // Instant Start Live (1-klik langsung aktif kamera tanpa pilihan apapun)
-        $('btnOpenStartLive').addEventListener('click', startInstantLive);
-        $('btnStartLiveHero').addEventListener('click', startInstantLive);
+        // Mulai Live: Buka Pop Up pertanyaan Judul Live & Description Live terlebih dahulu
+        $('btnOpenStartLive').addEventListener('click', openStartLivePrompt);
+        $('btnStartLiveHero').addEventListener('click', openStartLivePrompt);
+
+        $('startLiveForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const title = $('startLiveTitle').value.trim();
+            const description = $('startLiveDescription').value.trim();
+            if (title.length < 2) return toast('Masukkan Judul Live terlebih dahulu.', 'error');
+            try {
+                const res = await api('live_start', { method: 'POST', body: { title, description } });
+                closeModal('startLiveModal');
+                toast('Siaran LIVE dimulai! Kamera aktif.');
+                switchView('live');
+                await enterLiveRoom(res.room.id, true);
+            } catch (err) {
+                toast(err.message, 'error');
+            }
+        });
 
         // Live Room controls
         $('btnBackToLiveList').addEventListener('click', leaveLiveRoom);
-        $('btnFlipCamera').addEventListener('click', flipCamera);
-        $('btnBeautyFilter').addEventListener('click', cycleBeautyFilter);
+        $('btnFlipCamera').addEventListener('click', flipCameraFast);
+        document.querySelectorAll('.zoom-btn').forEach((btn) => {
+            btn.addEventListener('click', () => setCameraZoom(btn.dataset.zoom));
+        });
         $('btnEndMyLive').addEventListener('click', async () => {
             if (!state.activeRoom) return;
             try {
@@ -1296,9 +1476,6 @@
         $('btnDmHost').addEventListener('click', () => {
             if (state.activeRoom?.host) startDmWith(state.activeRoom.host.id);
         });
-        $('btnOpenGiftDrawer').addEventListener('click', () => {
-            if (state.activeRoom?.host) openGiftModal(state.activeRoom.host.id, state.activeRoom.host.display_name, state.activeRoom.id);
-        });
 
         // Live Chat Send
         $('liveChatForm').addEventListener('submit', async (e) => {
@@ -1313,43 +1490,6 @@
                 pollLiveRoom(false);
             } catch (err) {
                 toast(err.message, 'error');
-            }
-        });
-
-        // Coin Gift Modal send
-        $('btnGiftGoDeposit').addEventListener('click', () => {
-            closeModal('giftModal');
-            switchView('deposit');
-        });
-        $('btnSendGiftConfirm').addEventListener('click', async () => {
-            if (!state.giftTargetUserId) return;
-            try {
-                const res = await api('gift_send', {
-                    method: 'POST',
-                    body: {
-                        gift_id: 'coin',
-                        qty: state.giftQty,
-                        target_user_id: state.giftTargetUserId,
-                        room_id: state.giftRoomId,
-                        note: $('giftNoteInput').value.trim()
-                    }
-                });
-                state.user.coins = res.balance;
-                updateAuthUI();
-                closeModal('giftModal');
-                toast(res.message, 'gold');
-                if (state.giftRoomId && state.giftRoomId === state.activeRoomId) {
-                    if (res.live_message && res.live_message.id) state.shownGiftMsgIds.add(res.live_message.id);
-                    showCoinBanner(state.user.display_name, res.gift);
-                    spawnFloatingCoin(8);
-                    pollLiveRoom(false);
-                }
-            } catch (err) {
-                toast(err.message, 'error');
-                if (err.status === 402) {
-                    closeModal('giftModal');
-                    switchView('deposit');
-                }
             }
         });
 
@@ -1388,7 +1528,7 @@
             }
         });
 
-        // Profile Edit & Upload Photo (up to 1 GB)
+        // Profile Edit, Upload Photo & Link Referal Akun
         $('profileEditForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             try {
@@ -1412,12 +1552,40 @@
             const file = e.target.files && e.target.files[0];
             if (file) handleProfilePhotoUpload(file);
         });
+
+        $('btnCopyReferral').addEventListener('click', async () => {
+            if (!state.user) return;
+            const url = buildReferralLink(state.user.username);
+            try {
+                await navigator.clipboard.writeText(url);
+                toast('Link Referal Akun berhasil disalin!', 'gold');
+            } catch (_) {
+                $('myReferralLinkInput').select();
+                document.execCommand('copy');
+                toast('Link Referal Akun disalin!', 'gold');
+            }
+        });
+
+        $('btnShareReferral').addEventListener('click', () => {
+            if (state.user) shareReferralLink(state.user.username);
+        });
+    }
+
+    async function handleReferralParamOnBoot() {
+        const params = new URLSearchParams(location.search);
+        const refUser = (params.get('ref') || params.get('u') || '').trim();
+        if (refUser) {
+            await openPublicProfile(0, refUser);
+        }
     }
 
     async function init() {
+        initAntiCapture();
         bindEvents();
         await checkServerAndSession();
         await loadLiveRooms();
+        await handleReferralParamOnBoot();
+        startAutoUpdateChecker();
     }
 
     document.addEventListener('DOMContentLoaded', init);

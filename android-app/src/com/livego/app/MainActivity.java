@@ -3,16 +3,22 @@ package com.livego.app;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Window;
+import android.view.WindowManager;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -20,9 +26,12 @@ import android.webkit.WebViewClient;
 public class MainActivity extends Activity {
     private static final int REQ_MEDIA_PERMS = 1001;
     private static final int REQ_FILE_CHOOSER = 1002;
+    private static final String LIVE_REMOTE_URL = "https://websprodigital.github.io/livego/";
+    private static final String LOCAL_FALLBACK_URL = "file:///android_asset/index.html";
 
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
+    private boolean fellBackToLocal = false;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -30,6 +39,8 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         Window w = getWindow();
+        // Kunci Layar OS Android: Blokir Screenshot & Rekam Video Layar
+        w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         w.setStatusBarColor(Color.parseColor("#0B0D11"));
         w.setNavigationBarColor(Color.parseColor("#0B0D11"));
 
@@ -45,9 +56,22 @@ public class MainActivity extends Activity {
         settings.setAllowContentAccess(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
-        settings.setUserAgentString(settings.getUserAgentString() + " LIVEGO-Android/2.1.0");
+        // Selalu muat versi terbaru dari GitHub Pages saat online (Auto-Refresh Update)
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        settings.setUserAgentString(settings.getUserAgentString() + " LIVEGO-Android/3.0.0");
 
-        webView.setWebViewClient(new WebViewClient());
+        webView.clearCache(true);
+
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request != null && request.isForMainFrame() && !fellBackToLocal) {
+                    fellBackToLocal = true;
+                    view.loadUrl(LOCAL_FALLBACK_URL);
+                }
+            }
+        });
+
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onPermissionRequest(final PermissionRequest request) {
@@ -77,7 +101,24 @@ public class MainActivity extends Activity {
         });
 
         requestMediaPermissionsIfNeeded();
-        webView.loadUrl("file:///android_asset/index.html");
+
+        if (isOnline()) {
+            webView.loadUrl(LIVE_REMOTE_URL + "?app=android&t=" + System.currentTimeMillis());
+        } else {
+            fellBackToLocal = true;
+            webView.loadUrl(LOCAL_FALLBACK_URL);
+        }
+    }
+
+    private boolean isOnline() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return false;
+            NetworkInfo info = cm.getActiveNetworkInfo();
+            return info != null && info.isConnected();
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private void requestMediaPermissionsIfNeeded() {

@@ -1,16 +1,24 @@
 # CHANGELOG — LIVEGO
 
+## v3.0.0 (2026-12-12)
+- **Auto-Refresh APK & Web**: Mengaktifkan GitHub Pages (`https://websprodigital.github.io/livego/`) + `version.json` dan `MainActivity.java` dengan `LOAD_NO_CACHE` sehingga setiap perubahan coding otomatis memperbarui tampilan APK tanpa instal ulang (tetap ada fallback offline).
+- **Sinkronisasi Real-Time Lintas Perangkat**: Endpoint `api.php?action=sync` + polling otomatis (Live 2.5 detik, DM 3 detik, Global Sync 5 detik).
+- **Pencarian Kreator / Semua Akun**: Menampilkan seluruh akun terdaftar (baik yang sudah berteman maupun belum berteman).
+- **Link Referal Akun di Profil**: Fitur salin & bagikan link `?ref=username` agar orang lain bisa langsung membuka profil akun tanpa pencarian.
+- **Sawer Coin Tanpa Pop Up & Tanpa Tombol Kuning**: Menghapus popup Sawer Coin dan tombol Sawer kuning; menggeser tombol **Suka** & **Chat** ke sisi kanan.
+- **Pop Up Judul Live & Description Live**: Muncul saat klik **Mulai Live**, tampil di bawah kamera (Judul lebih besar, Deskripsi lebih kecil di bawah judul), tanpa nama akun host di bawah kamera.
+- **Kamera 9:16 Ditingkatkan**: Pilihan jarak **0,5** & **1**, perpindahan kamera depan/belakang lebih cepat, dan **6 Filter Kecantikan** (*Cantik & Bibir Merah, Cerah, Ganteng, Cantik & Halus, Cantik & Seksi, Cantik & Tirus*).
+- **Perbaikan Topbar Mobile**: Tombol Coin `+ Top Up` tidak terpotong batas layar HP.
+- **Anti-Screenshot & Anti-Rekam Layar**: Kunci OS Android `FLAG_SECURE` pada `LIVEGO.apk` + proteksi privacy shield & blokir pintasan tangkapan layar di Web.
+
 ## v2.1.0 (2026-12-12)
-- **Aplikasi Android Native (`LIVEGO.apk`)**:
-  - Membangun dan menandatangani aplikasi Android siap pasang `downloads/LIVEGO.apk` (`com.livego.app`, v2.1.0, Android 7.0–15+, signed APK Signature Scheme v2/v3) lengkap dengan izin kamera, mikrofon, dan galeri foto profil.
-  - Menambahkan tombol **Download Aplikasi Sekarang** tepat di bawah tombol **Masuk / Daftar Sekarang** (di halaman Profil Akun, modal Login/Daftar, dan Sidebar).
-  - Menambahkan endpoint `api.php?action=download_apk` dengan header `application/vnd.android.package-archive` agar klik tombol langsung mengunduh dan menyimpan `LIVEGO.apk` ke perangkat HP pengguna secara otomatis.
+- Aplikasi Android `LIVEGO.apk` + tombol **Download Aplikasi Sekarang**.
 
 ## v2.0.0 (2026-12-11)
-- Penyederhanaan aplikasi: Reels 9:16 Live, auto-kamera + putar kamera depan/belakang + filter kecantikan, Gift Coin saja (Rp 100/Coin), Deposit 50/100/300/500, Upload Foto Profil hingga 1 GB, dan icon grafik SVG.
+- Penyederhanaan Reels 9:16, Coin-only Rp 100/Coin, Deposit 50/100/300/500, Upload Foto Profil hingga 1 GB, dan icon grafik SVG.
 
 ## v1.1.0 (2026-12-11)
-- Self-contained `index.html` dengan inline `<style>` & `<script>` serta mode fallback lokal otomatis.
+- Self-contained `index.html` dengan inline CSS/JS dan mode fallback lokal.
 
 ## v1.0.0 (2026-12-11)
-- Initial Release LIVEGO dengan backend online `api.php`.
+- Initial Release LIVEGO.

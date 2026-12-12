@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 date_default_timezone_set('Asia/Jakarta');
 
-define('LIVEGO_VERSION', '2.0.0');
+define('LIVEGO_VERSION', '3.0.0');
 define('DATA_DIR', __DIR__ . '/data');
 define('UPLOAD_DIR', __DIR__ . '/uploads/avatars');
 define('DB_FILE', DATA_DIR . '/livego_db.json');
@@ -212,10 +212,10 @@ function create_seed_db(): array {
         ],
         'sessions' => [],
         'rooms' => [
-            ['id' => 1, 'host_id' => 1, 'title' => 'Nadia Kirana Live',  'thumbnail' => 'assets/img/live_music.jpg',    'viewers' => 128, 'total_gifts' => 450, 'status' => 'live', 'started_at' => $now],
-            ['id' => 2, 'host_id' => 2, 'title' => 'Rafa Pratama Live',  'thumbnail' => 'assets/img/live_gaming.jpg',   'viewers' => 94,  'total_gifts' => 310, 'status' => 'live', 'started_at' => $now],
-            ['id' => 3, 'host_id' => 3, 'title' => 'Dimas Saputra Live', 'thumbnail' => 'assets/img/live_talkshow.jpg', 'viewers' => 62,  'total_gifts' => 240, 'status' => 'live', 'started_at' => $now],
-            ['id' => 4, 'host_id' => 4, 'title' => 'Clara Wijaya Live',  'thumbnail' => 'assets/img/live_dance.jpg',    'viewers' => 83,  'total_gifts' => 390, 'status' => 'live', 'started_at' => $now],
+            ['id' => 1, 'host_id' => 1, 'title' => 'Akustik Malam & Request Lagu', 'description' => 'Ngobrol santai sambil request lagu favorit malam ini.', 'thumbnail' => 'assets/img/live_music.jpg',    'viewers' => 128, 'total_gifts' => 450, 'status' => 'live', 'started_at' => $now],
+            ['id' => 2, 'host_id' => 2, 'title' => 'Mabar Santai Bareng Penonton', 'description' => 'Yuk ikut mabar dan sapa di kolom live chat.',         'thumbnail' => 'assets/img/live_gaming.jpg',   'viewers' => 94,  'total_gifts' => 310, 'status' => 'live', 'started_at' => $now],
+            ['id' => 3, 'host_id' => 3, 'title' => 'Ngobrol Seru & Tanya Jawab',   'description' => 'Diskusi bebas dan sapa teman baru di LIVEGO.',       'thumbnail' => 'assets/img/live_talkshow.jpg', 'viewers' => 62,  'total_gifts' => 240, 'status' => 'live', 'started_at' => $now],
+            ['id' => 4, 'host_id' => 4, 'title' => 'Latihan Koreo & Dance Live',   'description' => 'Tonton latihan koreo baru dan kasih semangat!',      'thumbnail' => 'assets/img/live_dance.jpg',    'viewers' => 83,  'total_gifts' => 390, 'status' => 'live', 'started_at' => $now],
         ],
         'live_messages' => [
             ['id' => 1, 'room_id' => 1, 'user_id' => 1, 'type' => 'chat', 'content' => 'Halo semua! Selamat datang di live aku.', 'gift' => null, 'created_at' => $now],
@@ -472,6 +472,33 @@ switch ($action) {
         break;
     }
 
+    case 'sync': {
+        $res = with_db(function (array &$db) {
+            $me = resolve_auth_user($db);
+            $liveCount = 0;
+            foreach ($db['rooms'] as $r) {
+                if (($r['status'] ?? '') === 'live') $liveCount++;
+            }
+            $unread = 0;
+            if ($me) {
+                foreach ($db['dms'] as $m) {
+                    if ((int)$m['to_id'] === (int)$me['id'] && empty($m['read'])) $unread++;
+                }
+            }
+            return [
+                'ok' => true,
+                'version' => LIVEGO_VERSION,
+                'live_rooms_count' => $liveCount,
+                'users_count' => count($db['users']),
+                'authenticated' => $me !== null,
+                'user' => $me ? public_user($me, (int)$me['id']) : null,
+                'unread_dms' => $unread,
+            ];
+        }, false);
+        json_out($res);
+        break;
+    }
+
     case 'creators': {
         $q = strtolower(clean_str($_GET['q'] ?? '', 80));
         $res = with_db(function (array &$db) use ($q) {
@@ -485,9 +512,8 @@ switch ($action) {
 
             $list = [];
             foreach ($db['users'] as $u) {
-                if (($u['role'] ?? 'viewer') !== 'creator' && empty($u['is_live'])) continue;
                 if ($q) {
-                    $hay = strtolower(($u['display_name'] ?? '') . ' ' . ($u['username'] ?? ''));
+                    $hay = strtolower(($u['display_name'] ?? '') . ' ' . ($u['username'] ?? '') . ' ' . ($u['location'] ?? ''));
                     if (strpos($hay, $q) === false) continue;
                 }
                 $pu = public_user($u, $viewerId);
@@ -522,10 +548,17 @@ switch ($action) {
 
     case 'profile_get': {
         $uid = (int)($_GET['user_id'] ?? 0);
-        $res = with_db(function (array &$db) use ($uid) {
+        $uname = strtolower(clean_str($_GET['username'] ?? $_GET['ref'] ?? '', 40));
+        $res = with_db(function (array &$db) use ($uid, $uname) {
             $me = resolve_auth_user($db);
             $viewerId = $me ? (int)$me['id'] : null;
-            $target = find_user_by_id($db, $uid);
+            $target = null;
+            foreach ($db['users'] as $u) {
+                if (($uid && (int)$u['id'] === $uid) || ($uname && strtolower($u['username']) === $uname)) {
+                    $target = $u;
+                    break;
+                }
+            }
             if (!$target) json_error('Profil akun tidak ditemukan.', 404);
 
             $liveRoom = null;
@@ -669,10 +702,15 @@ switch ($action) {
         break;
     }
 
-    // Mulai Live langsung tanpa pilihan apapun
+    // Mulai Live dengan Judul Live & Description Live
     case 'live_start': {
         if ($method !== 'POST') json_error('Gunakan metode POST.', 405);
-        $res = with_db(function (array &$db) {
+        $in = get_json_input();
+        $title = clean_str($in['title'] ?? '', 100);
+        $description = clean_str($in['description'] ?? '', 260);
+        if (strlen($title) < 2) json_error('Judul Live minimal 2 karakter.');
+
+        $res = with_db(function (array &$db) use ($title, $description) {
             $me = require_auth($db);
             $myId = (int)$me['id'];
             $myIdx = find_user_index($db, $myId);
@@ -691,7 +729,8 @@ switch ($action) {
             $room = [
                 'id' => $roomId,
                 'host_id' => $myId,
-                'title' => $me['display_name'] . ' Live',
+                'title' => $title,
+                'description' => $description,
                 'thumbnail' => $me['avatar_url'] ?: 'assets/img/live_talkshow.jpg',
                 'viewers' => 1,
                 'total_gifts' => 0,

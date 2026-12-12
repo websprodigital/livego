@@ -55,10 +55,10 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
             ],
             sessions: {},
             rooms: [
-                { id: 1, host_id: 1, title: 'Nadia Kirana Live', thumbnail: 'assets/img/live_music.jpg', viewers: 128, total_gifts: 450, status: 'live', started_at: now },
-                { id: 2, host_id: 2, title: 'Rafa Pratama Live', thumbnail: 'assets/img/live_gaming.jpg', viewers: 94, total_gifts: 310, status: 'live', started_at: now },
-                { id: 3, host_id: 3, title: 'Dimas Saputra Live', thumbnail: 'assets/img/live_talkshow.jpg', viewers: 62, total_gifts: 240, status: 'live', started_at: now },
-                { id: 4, host_id: 4, title: 'Clara Wijaya Live', thumbnail: 'assets/img/live_dance.jpg', viewers: 83, total_gifts: 390, status: 'live', started_at: now }
+                { id: 1, host_id: 1, title: 'Akustik Malam & Request Lagu', description: 'Ngobrol santai sambil request lagu favorit malam ini.', thumbnail: 'assets/img/live_music.jpg', viewers: 128, total_gifts: 450, status: 'live', started_at: now },
+                { id: 2, host_id: 2, title: 'Mabar Santai Bareng Penonton', description: 'Yuk ikut mabar dan sapa di kolom live chat.', thumbnail: 'assets/img/live_gaming.jpg', viewers: 94, total_gifts: 310, status: 'live', started_at: now },
+                { id: 3, host_id: 3, title: 'Ngobrol Seru & Tanya Jawab', description: 'Diskusi bebas dan sapa teman baru di LIVEGO.', thumbnail: 'assets/img/live_talkshow.jpg', viewers: 62, total_gifts: 240, status: 'live', started_at: now },
+                { id: 4, host_id: 4, title: 'Latihan Koreo & Dance Live', description: 'Tonton latihan koreo baru dan kasih semangat!', thumbnail: 'assets/img/live_dance.jpg', viewers: 83, total_gifts: 390, status: 'live', started_at: now }
             ],
             live_messages: [
                 { id: 1, room_id: 1, user_id: 1, type: 'chat', content: 'Halo semua! Selamat datang di live aku.', gift: null, created_at: now },
@@ -119,7 +119,16 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
 
         switch (action) {
             case 'ping':
-                return { ok: true, app: 'LIVEGO', mode: 'local', users_count: db.users.length, live_rooms_count: db.rooms.filter((r) => r.status === 'live').length };
+                return { ok: true, app: 'LIVEGO', version: '3.0.0', mode: 'local', users_count: db.users.length, live_rooms_count: db.rooms.filter((r) => r.status === 'live').length };
+            case 'sync':
+                return {
+                    ok: true, version: '3.0.0',
+                    live_rooms_count: db.rooms.filter((r) => r.status === 'live').length,
+                    users_count: db.users.length,
+                    authenticated: !!me,
+                    user: me ? pubUser(me, me.id) : null,
+                    unread_dms: me ? db.dms.filter((m) => m.to_id === me.id && !m.read).length : 0
+                };
             case 'me':
                 if (!me) return { ok: true, authenticated: false, user: null, unread_dms: 0 };
                 return { ok: true, authenticated: true, user: pubUser(me, me.id), unread_dms: db.dms.filter((m) => m.to_id === me.id && !m.read).length };
@@ -160,9 +169,12 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
             }
             case 'live_start': {
                 const u = needAuth();
+                const title = String(body.title || '').trim();
+                const description = String(body.description || '').trim();
+                if (title.length < 2) fail('Judul Live minimal 2 karakter.');
                 db.rooms.forEach((r) => { if (r.host_id === u.id) r.status = 'ended'; });
                 const id = db.seq.rooms++;
-                const room = { id, host_id: u.id, title: u.display_name + ' Live', thumbnail: u.avatar_url || 'assets/img/live_talkshow.jpg', viewers: 1, total_gifts: 0, status: 'live', started_at: nowStr() };
+                const room = { id, host_id: u.id, title, description, thumbnail: u.avatar_url || 'assets/img/live_talkshow.jpg', viewers: 1, total_gifts: 0, status: 'live', started_at: nowStr() };
                 db.rooms.push(room);
                 u.is_live = true; u.role = 'creator';
                 db.live_messages.push({ id: db.seq.live_msgs++, room_id: id, user_id: u.id, type: 'system', content: u.display_name + ' memulai siaran LIVE!', gift: null, created_at: nowStr() });
@@ -197,7 +209,7 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
             }
             case 'creators': {
                 const q = String(params.q || '').toLowerCase();
-                const list = db.users.filter((u) => u.role === 'creator' && (!q || (u.display_name + ' ' + u.username).toLowerCase().includes(q)))
+                const list = db.users.filter((u) => !q || (u.display_name + ' ' + u.username + ' ' + (u.location || '')).toLowerCase().includes(q))
                     .map((u) => {
                         const room = db.rooms.find((r) => r.host_id === u.id && r.status === 'live');
                         return { ...pubUser(u, meId), is_live: !!room, live_room_id: room ? room.id : null, live_viewers: room ? room.viewers : 0 };
@@ -207,7 +219,9 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
             case 'users':
                 return { ok: true, users: db.users.map((u) => pubUser(u, meId)) };
             case 'profile_get': {
-                const target = db.users.find((u) => u.id === Number(params.user_id));
+                const uid = Number(params.user_id || 0);
+                const uname = String(params.username || params.ref || '').toLowerCase();
+                const target = db.users.find((u) => (uid && u.id === uid) || (uname && u.username.toLowerCase() === uname));
                 if (!target) fail('Profil tidak ditemukan.', 404);
                 const live_room = db.rooms.find((r) => r.host_id === target.id && r.status === 'live') || null;
                 return { ok: true, profile: pubUser(target, meId), live_room };
