@@ -1143,8 +1143,31 @@
         }
     }
 
+    function downloadLivegoApp() {
+        const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+        const localUrl = state.useLocalFallback
+            ? 'https://github.com/websprodigital/livego/raw/main/downloads/LIVEGO.apk'
+            : (isHttp ? './api.php?action=download_apk' : 'https://github.com/websprodigital/livego/raw/main/downloads/LIVEGO.apk');
+
+        toast('Mengunduh aplikasi LIVEGO.apk ke perangkat Anda...', 'gold');
+        const a = document.createElement('a');
+        a.href = localUrl;
+        a.setAttribute('download', 'LIVEGO.apk');
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => a.remove(), 1200);
+    }
+
     // --- Event Bindings ---
     function bindEvents() {
+        document.querySelectorAll('.btn-download-app').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                downloadLivegoApp();
+            });
+        });
+
         document.querySelectorAll('.sidebar .nav-item, .mobile-nav button').forEach((btn) => {
             btn.addEventListener('click', () => switchView(btn.dataset.view));
         });

@@ -1,3 +1,7 @@
 data/livego_db.json
+uploads/
+android-app/build/
+android-app/assets/
+android-app/livego-release.keystore
 .DS_Store
 *.log

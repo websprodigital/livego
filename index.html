@@ -1679,6 +1679,9 @@ img {
                 </span>
                 <span>Profil Akun</span>
             </button>
+            <div class="sidebar-footer">
+                <a href="downloads/LIVEGO.apk" download="LIVEGO.apk" class="btn btn-gold btn-block btn-sm btn-download-app" id="btnDownloadAppSidebar"><svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Download Aplikasi</span></a>
+            </div>
         </aside>
 
         <!-- Main View Area -->
@@ -1893,7 +1896,10 @@ img {
                 <div id="profileGuestBox" class="card empty-state" style="display:none;">
                     <h2 style="margin-bottom:6px;">Belum Masuk Akun</h2>
                     <p style="margin-bottom:16px;">Masuk atau daftar akun LIVEGO agar profil, Coin, dan chat tersimpan online di perangkat manapun.</p>
-                    <button class="btn btn-primary" id="btnProfileLoginPrompt">Masuk / Daftar Sekarang</button>
+                    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;max-width:280px;margin:0 auto;">
+                        <button class="btn btn-primary btn-block" id="btnProfileLoginPrompt">Masuk / Daftar Sekarang</button>
+                        <a href="downloads/LIVEGO.apk" download="LIVEGO.apk" class="btn btn-gold btn-block btn-download-app" id="btnDownloadAppProfile"><svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Download Aplikasi Sekarang</span></a>
+                    </div>
                 </div>
 
                 <div id="profileAuthContent" class="profile-grid" style="display:none;">
@@ -2021,6 +2027,11 @@ img {
                 Coba Akun Demo (demo_user / livego123)
             </button>
         </form>
+
+        <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border-subtle);">
+            <a href="downloads/LIVEGO.apk" download="LIVEGO.apk" class="btn btn-gold btn-block btn-download-app" id="btnDownloadAppAuth"><svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Download Aplikasi Sekarang</span></a>
+            <div style="text-align:center;font-size:11.5px;color:var(--text-muted);margin-top:6px;">File aplikasi Android (LIVEGO.apk) otomatis tersimpan ke HP</div>
+        </div>
 
         <form id="registerForm" style="display:none;">
             <div class="form-group">
@@ -3577,8 +3588,31 @@ window.LIVEGO_LOCAL_ENGINE = (function () {
         }
     }
 
+    function downloadLivegoApp() {
+        const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+        const localUrl = state.useLocalFallback
+            ? 'https://github.com/websprodigital/livego/raw/main/downloads/LIVEGO.apk'
+            : (isHttp ? './api.php?action=download_apk' : 'https://github.com/websprodigital/livego/raw/main/downloads/LIVEGO.apk');
+
+        toast('Mengunduh aplikasi LIVEGO.apk ke perangkat Anda...', 'gold');
+        const a = document.createElement('a');
+        a.href = localUrl;
+        a.setAttribute('download', 'LIVEGO.apk');
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => a.remove(), 1200);
+    }
+
     // --- Event Bindings ---
     function bindEvents() {
+        document.querySelectorAll('.btn-download-app').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                downloadLivegoApp();
+            });
+        });
+
         document.querySelectorAll('.sidebar .nav-item, .mobile-nav button').forEach((btn) => {
             btn.addEventListener('click', () => switchView(btn.dataset.view));
         });

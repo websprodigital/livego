@@ -1054,6 +1054,20 @@ switch ($action) {
         break;
     }
 
+    case 'download_apk': {
+        $apkPath = __DIR__ . '/downloads/LIVEGO.apk';
+        if (!is_file($apkPath)) {
+            json_error('File aplikasi LIVEGO.apk belum tersedia di server.', 404);
+        }
+        header_remove('Content-Type');
+        header('Content-Type: application/vnd.android.package-archive');
+        header('Content-Disposition: attachment; filename="LIVEGO.apk"');
+        header('Content-Length: ' . filesize($apkPath));
+        header('Cache-Control: no-cache');
+        readfile($apkPath);
+        exit;
+    }
+
     default:
         json_error('Action API tidak dikenali: ' . $action, 404);
 }
